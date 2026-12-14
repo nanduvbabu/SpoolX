@@ -9,7 +9,7 @@ Spool tracking system for pipe fabrication shops (receiving → fit-up → weldi
 - Built so far: every module in the build order (steps 1–10): dashboard, projects, spools, materials, welding, welders and WPS, quality (NDT and NCRs), surface treatment, dispatch, reports and admin. Step 10 (permissions pass) is done: routes check their own and parent permissions, switching the demo role leaves pages the new role may not see, and `permissions.constants.spec.ts` checks the role map.
 - Grids size columns with AG Grid `flex`: each column definition's `width` is its minimum, so grids fill wide screens and scroll sideways on narrow ones. Build columns with the helpers in `shared/components/data-grid/columns.ts`.
 - Mock data is in memory: a page reload resets any created or edited spools.
-- This folder is not a git repository yet. Ask before running `git init` or committing.
+- Git repository on branch `main` (first commit 2026-12-14). No remote yet. Ask before committing or pushing.
 
 ## Architecture rules (mandatory)
 

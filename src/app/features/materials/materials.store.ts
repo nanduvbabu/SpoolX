@@ -1,6 +1,12 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { HEAT_STATUS_CONFIG, MESSAGES } from '@core/constants';
+import {
+  HEAT_STATUS_CONFIG,
+  IMPORT_TEMPLATE_FILES,
+  MATERIAL_IMPORT_FIELDS,
+  MaterialImportKey,
+  MESSAGES,
+} from '@core/constants';
 import { HeatStatus } from '@core/enums';
 import {
   AppError,
@@ -20,6 +26,9 @@ import { NotificationService } from '@core/services/notification.service';
 import { toAppError } from '@core/utils/error.utils';
 import { ListStore } from '@core/utils/list-store';
 import { canIssueHeat, remainingQuantity } from '@core/utils/rules/material.rules';
+import { validateMaterialImport } from '@core/utils/import/material-import';
+import { projectChoices } from '@core/utils/import/project-lookup';
+import { ImportDialogData } from '@shared/components/import-dialog/import-dialog';
 import { finalize, forkJoin, map, Observable, tap } from 'rxjs';
 
 export interface HeatRow extends HeatNumber {
@@ -114,6 +123,31 @@ export class MaterialsStore extends ListStore<HeatRow, HeatFilter> {
   receive(dto: ReceiveMaterialDto): Observable<HeatNumber> {
     return this.mutate(this.repository.receive(dto), (h) =>
       this.notifications.success(MESSAGES.materials.received(h.heatNo)),
+    );
+  }
+
+  /** Everything the import dialog needs, with the heat numbers already registered. */
+  materialImport(): Observable<ImportDialogData<MaterialImportKey, ReceiveMaterialDto>> {
+    const text = MESSAGES.import;
+    return forkJoin({
+      projects: this.projectRepository.listAll(),
+      existingHeats: this.repository.listHeatKeys(),
+    }).pipe(
+      map((context) => ({
+        title: text.materialsTitle,
+        noun: text.materialsNoun,
+        fields: MATERIAL_IMPORT_FIELDS,
+        templateFileName: IMPORT_TEMPLATE_FILES.materials,
+        projects: projectChoices(context.projects),
+        validate: (input) => validateMaterialImport(input, context),
+        submit: (dtos) =>
+          this.repository.receiveMany(dtos).pipe(
+            tap((count) => {
+              this.notifications.success(text.imported(count, text.materialsNoun));
+              this.load();
+            }),
+          ),
+      })),
     );
   }
 

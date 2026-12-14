@@ -23,3 +23,11 @@
   font-weight: 600;
   color: var(--status-warning-fg);
 }
+
+// Long text that must be read in full (import problems) wraps; the row grows to fit.
+.app-data-grid .cell-wrap {
+  white-space: normal;
+  line-height: 1.45;
+  padding-block: var(--space-2);
+  word-break: break-word;
+}

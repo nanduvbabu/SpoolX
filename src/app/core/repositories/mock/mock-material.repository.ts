@@ -5,6 +5,7 @@ import { HeatStatus } from '../../enums/material.enums';
 import { SpoolStatus } from '../../enums/spool-status.enum';
 import { Page } from '../../models/common.model';
 import {
+  HeatKey,
   HeatNumber,
   HeatQuery,
   IssueMaterialDto,
@@ -35,19 +36,50 @@ export class MockMaterialRepository extends MaterialRepository {
 
   receive(dto: ReceiveMaterialDto): Observable<HeatNumber> {
     return withLatency(() => {
-      if (this.db.heats.some((h) => h.heatNo === dto.heatNo && h.projectId === dto.projectId)) {
-        fail('CONFLICT', MESSAGES.materials.duplicateHeat);
-      }
-      const heat: HeatNumber = {
-        ...dto,
-        ...audit(),
-        issuedQuantity: 0,
-        status: HeatStatus.PendingInspection,
-        receivedAt: now(),
-      };
-      this.db.heats = [heat, ...this.db.heats];
-      return heat;
+      this.assertNewHeat(dto);
+      return this.insert(dto);
     });
+  }
+
+  listHeatKeys(): Observable<readonly HeatKey[]> {
+    return withLatency(() => this.db.heats.map(({ heatNo, projectId }) => ({ heatNo, projectId })));
+  }
+
+  receiveMany(dtos: readonly ReceiveMaterialDto[]): Observable<number> {
+    return withLatency(() => {
+      const seen = new Set<string>();
+      for (const dto of dtos) {
+        const key = `${dto.projectId}|${dto.heatNo.toUpperCase()}`;
+        if (seen.has(key)) {
+          fail('CONFLICT', MESSAGES.materials.duplicateHeat);
+        }
+        seen.add(key);
+        this.assertNewHeat(dto);
+      }
+      dtos.forEach((dto) => this.insert(dto));
+      return dtos.length;
+    });
+  }
+
+  private assertNewHeat(dto: ReceiveMaterialDto): void {
+    const heatNo = dto.heatNo.toUpperCase();
+    if (
+      this.db.heats.some((h) => h.heatNo.toUpperCase() === heatNo && h.projectId === dto.projectId)
+    ) {
+      fail('CONFLICT', MESSAGES.materials.duplicateHeat);
+    }
+  }
+
+  private insert(dto: ReceiveMaterialDto): HeatNumber {
+    const heat: HeatNumber = {
+      ...dto,
+      ...audit(),
+      issuedQuantity: 0,
+      status: HeatStatus.PendingInspection,
+      receivedAt: now(),
+    };
+    this.db.heats = [heat, ...this.db.heats];
+    return heat;
   }
 
   setStatus(id: string, status: HeatStatus): Observable<HeatNumber> {

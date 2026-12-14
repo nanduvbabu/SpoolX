@@ -2,6 +2,7 @@ import { Observable } from 'rxjs';
 import { HeatStatus } from '../enums/material.enums';
 import { Page } from '../models/common.model';
 import {
+  HeatKey,
   HeatNumber,
   HeatQuery,
   IssueMaterialDto,
@@ -20,4 +21,8 @@ export abstract class MaterialRepository {
   abstract eligibleSpools(heatId: string): Observable<readonly Spool[]>;
   /** Issues material to a spool. Enforces rule 1 and moves the spool to "material issued". */
   abstract issue(heatId: string, dto: IssueMaterialDto): Observable<HeatNumber>;
+  /** Every registered heat number with its project, so an import can flag duplicates. */
+  abstract listHeatKeys(): Observable<readonly HeatKey[]>;
+  /** Receives many heats at once. All or nothing on duplicates. Returns how many were added. */
+  abstract receiveMany(dtos: readonly ReceiveMaterialDto[]): Observable<number>;
 }

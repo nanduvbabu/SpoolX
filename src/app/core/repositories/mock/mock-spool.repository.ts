@@ -19,7 +19,8 @@ import {
 } from '../../utils/rules/spool.rules';
 import { SpoolRepository } from '../spool.repository';
 import { withLatency } from './mock-latency';
-import { assertRule, audit, fail, MockDb } from './mock-db';
+import { assertRule, audit, fail, MOCK_ACTOR, MockDb } from './mock-db';
+import { generateId } from '../../utils/id.utils';
 
 const SEARCH_FIELDS: readonly (keyof Spool)[] = ['spoolNo', 'lineNo', 'isoDrawingNo', 'bay'];
 
@@ -38,17 +39,27 @@ export class MockSpoolRepository extends SpoolRepository {
   create(dto: CreateSpoolDto): Observable<Spool> {
     return withLatency(() => {
       this.assertUniqueSpoolNo(dto.spoolNo);
-      const spool: Spool = { ...dto, ...audit(), status: SpoolStatus.NotStarted, jointsWelded: 0 };
-      this.db.spools = [spool, ...this.db.spools];
-      this.db.history.push({
-        id: spool.id + '-h',
-        spoolId: spool.id,
-        status: spool.status,
-        at: spool.createdAt,
-        by: 'You (demo)',
-        note: 'Spool created.',
-      });
-      return spool;
+      return this.insert(dto, MESSAGES.spools.historyCreated);
+    });
+  }
+
+  listSpoolNumbers(): Observable<readonly string[]> {
+    return withLatency(() => this.db.spools.map((s) => s.spoolNo));
+  }
+
+  importMany(dtos: readonly CreateSpoolDto[]): Observable<number> {
+    return withLatency(() => {
+      const seen = new Set<string>();
+      for (const dto of dtos) {
+        const key = dto.spoolNo.toLowerCase();
+        if (seen.has(key)) {
+          fail('CONFLICT', MESSAGES.spools.duplicateSpoolNo);
+        }
+        seen.add(key);
+        this.assertUniqueSpoolNo(dto.spoolNo);
+      }
+      dtos.forEach((dto) => this.insert(dto, MESSAGES.spools.historyImported));
+      return dtos.length;
     });
   }
 
@@ -86,6 +97,21 @@ export class MockSpoolRepository extends SpoolRepository {
     return withLatency(() =>
       this.db.history.filter((h) => h.spoolId === id).sort((a, b) => b.at.localeCompare(a.at)),
     );
+  }
+
+  private insert(dto: CreateSpoolDto, note: string): Spool {
+    const spool: Spool = { ...dto, ...audit(), status: SpoolStatus.NotStarted, jointsWelded: 0 };
+    this.db.spools = [spool, ...this.db.spools];
+    this.db.addPlannedJoints(spool);
+    this.db.history.push({
+      id: generateId(),
+      spoolId: spool.id,
+      status: spool.status,
+      at: spool.createdAt,
+      by: MOCK_ACTOR,
+      note,
+    });
+    return spool;
   }
 
   private assertUniqueSpoolNo(spoolNo: string): void {

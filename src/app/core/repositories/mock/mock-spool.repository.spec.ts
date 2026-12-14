@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { MaterialGrade } from '../../enums/material-grade.enum';
 import { SpoolStatus } from '../../enums/spool-status.enum';
 import { CreateSpoolDto } from '../../models/spool.model';
+import { WeldJointStatus } from '../../enums/weld-joint-status.enum';
+import { MockDb } from './mock-db';
 import { MockSpoolRepository } from './mock-spool.repository';
 
 const dto: CreateSpoolDto = {
@@ -53,5 +55,28 @@ describe('MockSpoolRepository', () => {
   it('rejects duplicate spool numbers', async () => {
     await firstValueFrom(repo.create(dto));
     await expect(firstValueFrom(repo.create(dto))).rejects.toMatchObject({ code: 'CONFLICT' });
+  });
+
+  it('creates the planned weld joints of a new spool', async () => {
+    const created = await firstValueFrom(repo.create({ ...dto, spoolNo: 'SP-9999-05' }));
+    const joints = TestBed.inject(MockDb).joints.filter((j) => j.spoolId === created.id);
+    expect(joints.map((j) => j.jointNo)).toEqual(['W1', 'W2', 'W3', 'W4']);
+    expect(joints.every((j) => j.status === WeldJointStatus.Pending)).toBe(true);
+  });
+
+  it('imports a batch, or nothing when a spool number is already taken', async () => {
+    const batch = [
+      { ...dto, spoolNo: 'SP-9999-10' },
+      { ...dto, spoolNo: 'SP-9999-11' },
+    ];
+    expect(await firstValueFrom(repo.importMany(batch))).toBe(2);
+    const numbers = await firstValueFrom(repo.listSpoolNumbers());
+    expect(numbers).toContain('SP-9999-11');
+
+    const retry = [{ ...dto, spoolNo: 'SP-9999-12' }, batch[1] ?? dto];
+    await expect(firstValueFrom(repo.importMany(retry))).rejects.toMatchObject({
+      code: 'CONFLICT',
+    });
+    expect(await firstValueFrom(repo.listSpoolNumbers())).not.toContain('SP-9999-12');
   });
 });

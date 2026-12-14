@@ -38,6 +38,12 @@ export interface ReceiveMaterialDto {
   readonly remarks?: string;
 }
 
+/** Identifies a heat number: the same heat may be received for different projects. */
+export interface HeatKey {
+  readonly heatNo: string;
+  readonly projectId: string;
+}
+
 export interface MaterialIssue {
   readonly id: string;
   readonly heatId: string;

@@ -1,6 +1,13 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MESSAGES, SPOOL_STATUS_CONFIG, GRID_DEFAULT_PAGE_SIZE } from '@core/constants';
+import {
+  GRID_DEFAULT_PAGE_SIZE,
+  IMPORT_TEMPLATE_FILES,
+  MESSAGES,
+  SPOOL_IMPORT_FIELDS,
+  SPOOL_STATUS_CONFIG,
+  SpoolImportKey,
+} from '@core/constants';
 import {
   AppError,
   CreateSpoolDto,
@@ -25,7 +32,10 @@ import {
   nextSpoolStatus,
   spoolWeldProgress,
 } from '@core/utils/rules/spool.rules';
-import { finalize, forkJoin, Observable, Subscription, switchMap, tap } from 'rxjs';
+import { projectChoices } from '@core/utils/import/project-lookup';
+import { validateSpoolImport } from '@core/utils/import/spool-import';
+import { ImportDialogData } from '@shared/components/import-dialog/import-dialog';
+import { finalize, forkJoin, map, Observable, Subscription, switchMap, tap } from 'rxjs';
 
 export interface SpoolRow extends Spool {
   readonly projectCode: string;
@@ -219,6 +229,38 @@ export class SpoolsStore {
         switchMap(() => this.spoolRepository.getHistory(spool.id)),
       ),
       (history) => this.historyState.set(history),
+    );
+  }
+
+  /**
+   * Everything the import dialog needs: the projects and the spool numbers already taken,
+   * loaded fresh so duplicates are flagged before anything is saved.
+   */
+  spoolImport(): Observable<ImportDialogData<SpoolImportKey, CreateSpoolDto>> {
+    const text = MESSAGES.import;
+    return forkJoin({
+      projects: this.projectRepository.listAll(),
+      existingSpoolNos: this.spoolRepository.listSpoolNumbers(),
+    }).pipe(
+      map((context) => ({
+        title: text.spoolsTitle,
+        noun: text.spoolsNoun,
+        fields: SPOOL_IMPORT_FIELDS,
+        templateFileName: IMPORT_TEMPLATE_FILES.spools,
+        projects: projectChoices(context.projects),
+        validate: (input) => validateSpoolImport(input, context),
+        submit: (dtos) => this.importSpools(dtos),
+      })),
+    );
+  }
+
+  /** Saves imported spools. Errors are left to the import dialog to show. */
+  private importSpools(dtos: readonly CreateSpoolDto[]): Observable<number> {
+    return this.spoolRepository.importMany(dtos).pipe(
+      tap((count) => {
+        this.notifications.success(MESSAGES.import.imported(count, MESSAGES.import.spoolsNoun));
+        this.load();
+      }),
     );
   }
 

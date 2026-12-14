@@ -1,7 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -30,8 +38,9 @@ import {
 import { DataGrid } from '@shared/components/data-grid/data-grid';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { ErrorState } from '@shared/components/error-state/error-state';
+import { IMPORT_DIALOG_CONFIG, ImportDialog } from '@shared/components/import-dialog/import-dialog';
 import { PageHeader } from '@shared/components/page-header/page-header';
-import { debounceTime, distinctUntilChanged } from 'rxjs';
+import { debounceTime, distinctUntilChanged, finalize } from 'rxjs';
 import { HeatRow, MaterialsStore } from '../materials.store';
 
 @Component({
@@ -57,12 +66,16 @@ export class MaterialList {
   private readonly router = inject(Router);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly permissions = inject(PermissionService);
+  private readonly dialog = inject(MatDialog);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly text = MESSAGES.materials;
   protected readonly links = APP_LINKS;
   protected readonly statuses = Object.values(HeatStatus);
   protected readonly statusConfig = HEAT_STATUS_CONFIG;
   protected readonly canReceive = computed(() => this.permissions.can(Permission.MaterialReceive));
+  protected readonly importText = MESSAGES.import;
+  protected readonly openingImport = signal(false);
   protected readonly filters = this.fb.group({
     search: this.fb.control(this.store.listQuery().search ?? ''),
     status: this.fb.control<HeatStatus | ''>(this.store.listQuery().filters?.status ?? ''),
@@ -107,5 +120,16 @@ export class MaterialList {
 
   protected clear(): void {
     this.filters.setValue({ search: '', status: '', projectId: '' });
+  }
+
+  protected openImport(): void {
+    this.openingImport.set(true);
+    this.store
+      .materialImport()
+      .pipe(
+        finalize(() => this.openingImport.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((data) => this.dialog.open(ImportDialog, { ...IMPORT_DIALOG_CONFIG, data }));
   }
 }

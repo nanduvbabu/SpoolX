@@ -11,3 +11,4 @@ export * from './user.model';
 export * from './weld-joint.model';
 export * from './welding.model';
 export * from './report.model';
+export * from './import.model';

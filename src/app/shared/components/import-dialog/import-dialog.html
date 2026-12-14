@@ -1,0 +1,126 @@
+<h2 mat-dialog-title>{{ data.title }}</h2>
+
+<mat-dialog-content class="import" [formGroup]="form">
+  @if (reading() || saving()) {
+    <mat-progress-bar mode="indeterminate" class="progress" />
+  }
+  @if (error(); as message) {
+    <p class="alert" role="alert"><mat-icon>error</mat-icon>{{ message }}</p>
+  }
+
+  @switch (step()) {
+    @case ('file') {
+      <div class="drop-zone" (dragover)="allowDrop($event)" (drop)="onDrop($event)">
+        <mat-icon class="drop-icon">upload_file</mat-icon>
+        <button mat-flat-button type="button" [disabled]="reading()" (click)="fileInput.click()">
+          {{ text.chooseFile }}
+        </button>
+        <p class="hint">{{ fileHint }}</p>
+        <input #fileInput type="file" hidden [accept]="fileTypes" (change)="onFileChosen($event)" />
+      </div>
+      <button mat-button type="button" (click)="downloadTemplate()">
+        <mat-icon>download</mat-icon>{{ text.downloadTemplate }}
+      </button>
+    }
+
+    @case ('map') {
+      <div class="file-line">
+        <mat-icon>description</mat-icon>
+        <strong>{{ fileName() }}</strong>
+        <span class="hint">{{ headerRowText() }}</span>
+      </div>
+      <div class="choices">
+        @if (sheets().length > 1) {
+          <mat-form-field>
+            <mat-label>{{ text.sheet }}</mat-label>
+            <mat-select formControlName="sheet">
+              @for (sheet of sheets(); track $index) {
+                <mat-option [value]="$index">{{ sheet.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+        <mat-form-field class="grow">
+          <mat-label>{{ text.projectChoice }}</mat-label>
+          <mat-select formControlName="project">
+            <mat-option value="">{{ text.projectChoiceNone }}</mat-option>
+            @for (project of data.projects; track project.value) {
+              <mat-option [value]="project.value">{{ project.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <h3 class="section-title">{{ text.mappingTitle }}</h3>
+      <p class="hint">{{ text.mappingHint }}</p>
+      <div class="mapping" formGroupName="mapping">
+        @for (row of fieldRows; track row.field.key) {
+          <mat-form-field>
+            <mat-label>{{ row.field.label }}</mat-label>
+            <mat-select [formControlName]="row.field.key">
+              <mat-option [value]="null">{{ text.notInFile }}</mat-option>
+              @for (column of fileColumns(); track column.index) {
+                <mat-option [value]="column.index">{{ column.label }}</mat-option>
+              }
+            </mat-select>
+            @if (row.hint) {
+              <mat-hint>{{ row.hint }}</mat-hint>
+            }
+          </mat-form-field>
+        }
+      </div>
+      @if (missingText()) {
+        <p class="alert warning" role="status"><mat-icon>warning</mat-icon>{{ missingText() }}</p>
+      }
+    }
+
+    @case ('preview') {
+      <div class="preview-bar">
+        <p class="summary">
+          <strong>{{ summary() }}</strong>
+          @if (problemCount()) {
+            <span class="hint">{{ text.problemsSkipped }}</span>
+          }
+        </p>
+        <mat-slide-toggle formControlName="problemsOnly" [disabled]="!problemCount()">
+          {{ text.showProblemsOnly }}
+        </mat-slide-toggle>
+      </div>
+      <app-data-grid
+        csvFileName="import-check"
+        rowIdField="rowNumber"
+        [columnDefs]="columns"
+        [rows]="visibleResults()"
+        [total]="visibleResults().length"
+        [paginated]="false"
+        [height]="gridHeight"
+      />
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  @if (step() !== 'file') {
+    <button mat-button type="button" class="back" [disabled]="saving()" (click)="back()">
+      {{ step() === 'map' ? text.changeFile : text.back }}
+    </button>
+  }
+  <button mat-button type="button" mat-dialog-close [disabled]="saving()">
+    {{ common.cancel }}
+  </button>
+  @if (step() === 'map') {
+    <button mat-flat-button type="button" [disabled]="missing().length > 0" (click)="checkRows()">
+      {{ text.checkRows }}
+    </button>
+  }
+  @if (step() === 'preview') {
+    <button
+      mat-flat-button
+      type="button"
+      [disabled]="!readyValues().length || saving()"
+      (click)="submit()"
+    >
+      {{ importLabel() }}
+    </button>
+  }
+</mat-dialog-actions>

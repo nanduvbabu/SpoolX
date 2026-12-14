@@ -1,6 +1,9 @@
 <div class="page">
   <app-page-header [title]="text.title" [subtitle]="text.subtitle">
     @if (canReceive()) {
+      <button mat-stroked-button type="button" [disabled]="openingImport()" (click)="openImport()">
+        <mat-icon>upload_file</mat-icon>{{ importText.button }}
+      </button>
       <a mat-flat-button [routerLink]="links.materialReceive"
         ><mat-icon>add</mat-icon>{{ text.receive }}</a
       >

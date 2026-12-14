@@ -31,6 +31,7 @@ We are in **phase 1** until the user says otherwise. Do not install or reference
 | Data grid | AG Grid Community (`ag-grid-community`, `ag-grid-angular`) | Wrapped once in a shared component (section 8) |
 | Charts | `chart.js` with `ng2-charts` | Wrapped in small shared chart components |
 | QR codes | `qrcode` | Spool labels |
+| Excel import | `read-excel-file` | Reads `.xlsx` spool and material lists (user decision, 2026-12-14). Used only in `core/utils/import` |
 | Icons | **Material Symbols** (self-hosted, `material-symbols` package) | One icon set only |
 | Font | Inter (`@fontsource-variable/inter`) | Self-hosted, no CDN |
 | Dates | `date-fns` | No moment.js, no dayjs |

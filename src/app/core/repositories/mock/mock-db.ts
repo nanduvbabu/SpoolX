@@ -27,10 +27,12 @@ import { Shipment } from '../../models/shipment.model';
 import { Spool, SpoolHistoryEntry } from '../../models/spool.model';
 import { SurfaceRecord } from '../../models/surface.model';
 import { WeldJoint } from '../../models/weld-joint.model';
+import { WeldJointStatus, WeldType } from '../../enums/weld-joint-status.enum';
 import { Welder, Wps } from '../../models/welding.model';
 import { generateId } from '../../utils/id.utils';
 
 export const MOCK_ACTOR = 'You (demo)';
+const SOCKET_WELD_MAX_INCH = 2;
 
 export function fail(code: AppErrorCode, message: string): never {
   throw { code, message } satisfies AppError;
@@ -102,6 +104,25 @@ export class MockDb {
     const updated = { ...this.spool(id), ...patch, updatedAt: now() };
     this.spools = this.spools.map((s) => (s.id === id ? updated : s));
     return updated;
+  }
+
+  /**
+   * Creates the spool's weld joints W1, W2, ... as pending, so welding can be logged.
+   * Small bore (2 inch and below) is socket welded, larger sizes butt welded.
+   */
+  addPlannedJoints(spool: Spool): void {
+    const weldType = spool.sizeInch <= SOCKET_WELD_MAX_INCH ? WeldType.Socket : WeldType.Butt;
+    for (let i = 1; i <= spool.jointCount; i++) {
+      this.joints.push({
+        ...audit(),
+        spoolId: spool.id,
+        jointNo: `W${i}`,
+        weldType,
+        sizeInch: spool.sizeInch,
+        status: WeldJointStatus.Pending,
+        repairCount: 0,
+      });
+    }
   }
 
   /** Changes a spool's stage, writes history and creates follow-up records. */

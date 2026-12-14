@@ -1,13 +1,16 @@
-/** Spool number, for example SP-1042-01. */
-export const SPOOL_NO_REGEX = /^SP-\d{4}-\d{2}$/;
-/** Line number, for example 6"-P-1042-A1A. */
-export const LINE_NO_REGEX = /^\d+(\.\d+)?"-[A-Z]{1,3}-\d{3,5}-[A-Z0-9]{2,5}$/;
+/**
+ * Spool number, for example SP-1042-01. Shops number spools in their own way, so any
+ * letters, digits and the separators - / . _ are accepted, as on imported spool lists.
+ */
+export const SPOOL_NO_REGEX = /^[A-Za-z0-9][A-Za-z0-9\-/._]*$/;
+/** Line number, for example 6"-P-1042-A1A. Same freedom as spool numbers, plus the inch mark. */
+export const LINE_NO_REGEX = /^[A-Za-z0-9][A-Za-z0-9\-/._"]*$/;
 export const EMAIL_MAX_LENGTH = 120;
 export const PASSWORD_MIN_LENGTH = 6;
 
 export const SPOOL_LIMITS = {
-  spoolNoMaxLength: 20,
-  lineNoMaxLength: 30,
+  spoolNoMaxLength: 40,
+  lineNoMaxLength: 40,
   isoDrawingMaxLength: 40,
   revisionMaxLength: 4,
   remarksMaxLength: 500,

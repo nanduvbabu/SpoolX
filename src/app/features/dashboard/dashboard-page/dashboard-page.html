@@ -1,0 +1,150 @@
+<div class="page">
+  <app-page-header [title]="text.title" [subtitle]="text.subtitle">
+    @if (canViewReports()) {
+      <a mat-stroked-button [routerLink]="links.reports"><mat-icon>bar_chart</mat-icon>Reports</a>
+    }
+    <a mat-flat-button [routerLink]="links.spools"><mat-icon>conversion_path</mat-icon>Spools</a>
+  </app-page-header>
+
+  @if (store.error(); as error) {
+    <div class="card"><app-error-state [message]="error.message" (retry)="store.load()" /></div>
+  } @else if (store.summary(); as s) {
+    <div class="stat-grid">
+      <app-stat-card
+        [label]="text.totalSpools"
+        [value]="s.totalSpools"
+        icon="conversion_path"
+        tone="info"
+      />
+      <app-stat-card
+        [label]="text.inProduction"
+        [value]="s.inProduction"
+        icon="precision_manufacturing"
+        tone="warning"
+      />
+      <app-stat-card
+        [label]="text.dispatched"
+        [value]="s.dispatched"
+        icon="local_shipping"
+        tone="success"
+      />
+      <app-stat-card
+        [label]="text.tonnage"
+        [value]="tonnage()"
+        [hint]="tonnageHint()"
+        icon="scale"
+        tone="success"
+      />
+      <app-stat-card
+        [label]="text.onHold"
+        [value]="s.onHold"
+        icon="pause_circle"
+        [tone]="s.onHold ? 'danger' : 'neutral'"
+      />
+      <app-stat-card
+        [label]="text.overdue"
+        [value]="s.overdueSpools"
+        icon="schedule"
+        [tone]="s.overdueSpools ? 'danger' : 'neutral'"
+      />
+      <app-stat-card
+        [label]="text.openNcrs"
+        [value]="s.openNcrs"
+        icon="report"
+        [tone]="s.openNcrs ? 'warning' : 'neutral'"
+      />
+      <app-stat-card
+        [label]="text.rejectRate"
+        [value]="s.weldRejectRatePercent + '%'"
+        icon="biotech"
+        [tone]="s.weldRejectRatePercent > 5 ? 'danger' : 'success'"
+      />
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2 class="section-title">{{ text.byStage }}</h2>
+        <app-bar-chart [items]="store.stageChart()" [ariaLabel]="text.byStage" [height]="300" />
+      </section>
+      <section class="card">
+        <h2 class="section-title">{{ text.bottleneck }}</h2>
+        <p class="hint">{{ text.bottleneckHint }}</p>
+        <app-bar-chart
+          [items]="store.bottleneckChart()"
+          [horizontal]="true"
+          [ariaLabel]="text.bottleneck"
+          valueSuffix=" d"
+          [height]="268"
+        />
+      </section>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2 class="section-title">{{ text.projectProgress }}</h2>
+        <ul class="list">
+          @for (p of store.projects(); track p.projectId) {
+            <li>
+              <a class="project" [routerLink]="links.projectDetail(p.projectId)">
+                <span class="row">
+                  <span
+                    ><strong>{{ p.code }}</strong> {{ p.name }}</span
+                  >
+                  <span class="num">{{ p.progressPercent }}%</span>
+                </span>
+                <mat-progress-bar mode="determinate" [value]="p.progressPercent" />
+                <span class="meta"
+                  >{{ p.client }} · {{ p.dispatched }}/{{ p.total }} dispatched
+                  @if (p.onHold) {
+                    · <span class="danger">{{ p.onHold }} on hold</span>
+                  }
+                </span>
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+      @if (canViewWelders()) {
+        <section class="card">
+          <h2 class="section-title">{{ text.expiringWelders }}</h2>
+          @if (welders().length) {
+            <ul class="list">
+              @for (w of welders(); track w.id) {
+                <li class="row">
+                  <a [routerLink]="links.welderDetail(w.id)"
+                    ><strong>{{ w.code }}</strong> {{ w.fullName }}</a
+                  >
+                  <span
+                    class="badge"
+                    [class.danger]="w.daysLeft < 0"
+                    [class.warning]="w.daysLeft >= 0"
+                  >
+                    {{ w.daysLeft < 0 ? 'Expired ' + w.expires : w.daysLeft + ' days left' }}
+                  </span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <app-empty-state icon="verified" [title]="text.noExpiring" />
+          }
+        </section>
+      }
+    </div>
+
+    <section class="card">
+      <h2 class="section-title">{{ text.recentActivity }}</h2>
+      <ul class="list">
+        @for (a of activity(); track a.id) {
+          <li class="row activity">
+            <a [routerLink]="links.spoolDetail(a.spoolId)" class="spool">{{ a.spoolNo }}</a>
+            <app-status-chip [config]="a.config" />
+            <span class="note">{{ a.note }}</span>
+            <span class="meta">{{ a.by }} · {{ a.when }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  } @else {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</div>

@@ -1,0 +1,96 @@
+<div class="page narrow">
+  <app-page-header [title]="title()" [breadcrumbs]="breadcrumbs()" />
+  @if (!loaded()) {
+    <mat-progress-bar mode="indeterminate" />
+  } @else {
+    @if (errorMessage(); as message) {
+      <div class="alert" role="alert">
+        <mat-icon>error</mat-icon><span>{{ message }}</span>
+      </div>
+    }
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="page">
+      <section class="card form-section">
+        <header>
+          <h2>{{ text.sections.general }}</h2>
+          <p>Project code, name and the ADNOC company it is for.</p>
+        </header>
+        <div class="form-fields">
+          <mat-form-field>
+            <mat-label>Project code</mat-label>
+            <input matInput formControlName="code" placeholder="P-2407" />
+            <mat-error>{{
+              form.controls.code.errors | fieldError: 'Project code' : 'P-2407'
+            }}</mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Project name</mat-label>
+            <input matInput formControlName="name" />
+            <mat-error>{{ form.controls.name.errors | fieldError: 'Project name' }}</mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Client</mat-label>
+            <input matInput formControlName="client" placeholder="ADNOC Gas" />
+            <mat-error>{{ form.controls.client.errors | fieldError: 'Client' }}</mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Site</mat-label>
+            <input matInput formControlName="site" placeholder="Ruwais Industrial Complex" />
+            <mat-error>{{ form.controls.site.errors | fieldError: 'Site' }}</mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Status</mat-label>
+            <mat-select formControlName="status">
+              @for (status of statuses; track status) {
+                <mat-option [value]="status">{{ statusConfig[status].label }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </section>
+
+      <section class="card form-section">
+        <header>
+          <h2>{{ text.sections.schedule }}</h2>
+          <p>Purchase order, project manager and dates.</p>
+        </header>
+        <div class="form-fields">
+          <mat-form-field>
+            <mat-label>Purchase order</mat-label>
+            <input matInput formControlName="poNumber" />
+            <mat-error>{{
+              form.controls.poNumber.errors | fieldError: 'Purchase order'
+            }}</mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Project manager</mat-label>
+            <input matInput formControlName="manager" />
+            <mat-error>{{
+              form.controls.manager.errors | fieldError: 'Project manager'
+            }}</mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Start date</mat-label>
+            <input matInput formControlName="startDate" [matDatepicker]="start" />
+            <mat-datepicker-toggle matIconSuffix [for]="start" />
+            <mat-datepicker #start />
+            <mat-error>{{ form.controls.startDate.errors | fieldError: 'Start date' }}</mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Due date</mat-label>
+            <input matInput formControlName="dueDate" [matDatepicker]="due" />
+            <mat-datepicker-toggle matIconSuffix [for]="due" />
+            <mat-datepicker #due />
+            <mat-error>{{ form.controls.dueDate.errors | fieldError: 'Due date' }}</mat-error>
+          </mat-form-field>
+        </div>
+      </section>
+
+      <div class="form-actions">
+        <button mat-button type="button" (click)="cancel()">{{ common.cancel }}</button>
+        <button mat-flat-button type="submit" [disabled]="store.saving()">
+          <mat-icon>save</mat-icon>{{ isEdit() ? common.save : text.create }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

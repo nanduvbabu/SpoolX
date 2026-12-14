@@ -1,0 +1,95 @@
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  gap: var(--space-3);
+  padding-block-end: var(--space-4);
+
+  &:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 13px;
+    inset-block: 30px 2px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--mat-sys-outline-variant);
+  }
+
+  &.done:not(:last-child)::before {
+    background: var(--status-success-fg);
+  }
+}
+
+.marker {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface-variant);
+
+  .material-symbols-outlined {
+    font-size: 16px;
+  }
+}
+
+.done .marker {
+  border-color: var(--status-success-fg);
+  background: var(--status-success-bg);
+  color: var(--status-success-fg);
+}
+
+.current .marker {
+  border-color: var(--mat-sys-primary);
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--mat-sys-primary) 18%, transparent);
+}
+
+.current.flagged .marker {
+  border-color: var(--status-danger-fg);
+  background: var(--status-danger-fg);
+  color: var(--mat-sys-surface);
+  box-shadow: 0 0 0 4px var(--status-danger-bg);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-block-start: 3px;
+}
+
+.label {
+  font: var(--mat-sys-label-large);
+}
+
+.upcoming .label {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.current .label {
+  font-weight: 700;
+}
+
+.flag {
+  align-self: flex-start;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--status-danger-bg);
+  color: var(--status-danger-fg);
+  font: var(--mat-sys-label-small);
+}
+
+.date {
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}

@@ -1,0 +1,24 @@
+<mat-sidenav-container class="container" autosize>
+  <mat-sidenav
+    class="sidenav"
+    [class.collapsed]="collapsed() && !isMobile()"
+    [mode]="isMobile() ? 'over' : 'side'"
+    [opened]="!isMobile() || mobileOpen()"
+    (closedStart)="mobileOpen.set(false)"
+  >
+    <app-sidenav
+      [collapsed]="collapsed() && !isMobile()"
+      [showCollapseToggle]="!isMobile()"
+      (navigated)="onNavigate()"
+      (collapseToggled)="toggleCollapse()"
+    />
+  </mat-sidenav>
+
+  <mat-sidenav-content class="main">
+    <app-toolbar (menuToggled)="toggleNav()" />
+    <main class="content" id="main-content">
+      <router-outlet />
+    </main>
+    <app-footer />
+  </mat-sidenav-content>
+</mat-sidenav-container>

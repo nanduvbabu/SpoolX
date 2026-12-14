@@ -1,0 +1,124 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--toolbar-height);
+  padding-inline: var(--space-4);
+  border-block-end: 1px solid var(--mat-sys-outline-variant);
+}
+
+:host(.collapsed) .brand {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: var(--brand-gradient);
+  color: #fff;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+
+  .name {
+    font: var(--mat-sys-title-medium);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .version {
+    font: var(--mat-sys-label-small);
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.nav {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: var(--space-2) var(--space-3);
+}
+
+.section + .section {
+  margin-block-start: var(--space-2);
+}
+
+.section-title {
+  padding: var(--space-3) var(--space-3) var(--space-1);
+  font: var(--mat-sys-label-small);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.section-divider {
+  height: 1px;
+  margin: var(--space-2) var(--space-2);
+  background: var(--mat-sys-outline-variant);
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 42px;
+  padding-inline: var(--space-3);
+  margin-block: 2px;
+  border-radius: var(--radius-md);
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-large);
+  text-decoration: none;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+
+  &:hover {
+    background: var(--mat-sys-surface-container-high);
+    color: var(--mat-sys-on-surface);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: -2px;
+  }
+
+  &.active {
+    background: var(--mat-sys-secondary-container);
+    color: var(--mat-sys-on-secondary-container);
+    font-weight: 600;
+  }
+}
+
+:host(.collapsed) .nav-item {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.bottom {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-2) var(--space-3);
+  border-block-start: 1px solid var(--mat-sys-outline-variant);
+}
+
+:host(.collapsed) .bottom {
+  justify-content: center;
+}
+
+:host-context([dir='rtl']) .flip-rtl {
+  transform: scaleX(-1);
+}

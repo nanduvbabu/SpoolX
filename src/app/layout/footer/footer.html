@@ -1,0 +1,9 @@
+<footer class="footer">
+  <span>© {{ year }} {{ company }}. {{ text.rights }}</span>
+  <nav class="links" aria-label="Footer">
+    <button type="button" (click)="showUnavailable()">{{ text.help }}</button>
+    <button type="button" (click)="showUnavailable()">{{ text.privacy }}</button>
+    <button type="button" (click)="showUnavailable()">{{ text.terms }}</button>
+    <span class="version">v{{ version }}</span>
+  </nav>
+</footer>

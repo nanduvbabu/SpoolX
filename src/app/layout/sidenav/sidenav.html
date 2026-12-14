@@ -1,0 +1,57 @@
+<div class="brand">
+  <div class="logo" aria-hidden="true">
+    <span class="material-symbols-outlined">conversion_path</span>
+  </div>
+  @if (!collapsed()) {
+    <div class="brand-text">
+      <span class="name">{{ appName }}</span>
+      <span class="version">v{{ version }}</span>
+    </div>
+  }
+</div>
+
+<nav class="nav" aria-label="Main navigation">
+  @for (section of sections(); track section.title) {
+    <div class="section">
+      @if (!collapsed()) {
+        <div class="section-title">{{ section.title }}</div>
+      } @else {
+        <div class="section-divider"></div>
+      }
+      @for (item of section.items; track item.path) {
+        <a
+          class="nav-item"
+          [routerLink]="['/', item.path]"
+          routerLinkActive="active"
+          #rla="routerLinkActive"
+          [attr.aria-current]="rla.isActive ? 'page' : null"
+          [matTooltip]="collapsed() ? item.label : ''"
+          matTooltipPosition="right"
+          (click)="navigated.emit()"
+        >
+          <mat-icon>{{ item.icon }}</mat-icon>
+          @if (!collapsed()) {
+            <span>{{ item.label }}</span>
+          }
+        </a>
+      }
+    </div>
+  }
+</nav>
+
+@if (showCollapseToggle()) {
+  <div class="bottom">
+    <button
+      mat-icon-button
+      type="button"
+      (click)="collapseToggled.emit()"
+      [attr.aria-label]="collapsed() ? 'Expand navigation' : 'Collapse navigation'"
+      [matTooltip]="collapsed() ? 'Expand' : 'Collapse'"
+      matTooltipPosition="right"
+    >
+      <mat-icon class="flip-rtl">{{
+        collapsed() ? 'left_panel_open' : 'left_panel_close'
+      }}</mat-icon>
+    </button>
+  </div>
+}

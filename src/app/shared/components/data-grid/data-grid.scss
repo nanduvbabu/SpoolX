@@ -1,0 +1,62 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  background: var(--mat-sys-surface);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-block-end: 1px solid var(--mat-sys-outline-variant);
+}
+
+.toolbar-start {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.toolbar-end {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.grid-frame {
+  position: relative;
+}
+
+.loading-bar {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+.grid {
+  --ag-wrapper-border: none;
+  --ag-wrapper-border-radius: 0;
+  display: block;
+  width: 100%;
+
+  // Collapsed rather than display: none, so the grid keeps its width and sizes
+  // its columns correctly before the first rows arrive.
+  &.hidden {
+    height: 0 !important;
+    overflow: hidden;
+    visibility: hidden;
+  }
+}
+
+mat-paginator {
+  border-block-start: 1px solid var(--mat-sys-outline-variant);
+  background: transparent;
+}

@@ -1,0 +1,43 @@
+// Design tokens. Components use these variables, never raw colors.
+:root {
+  // Spacing (4px base)
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  // Radii
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  // Elevation
+  --elevation-1: 0 1px 2px rgb(0 0 0 / 0.06), 0 1px 3px rgb(0 0 0 / 0.08);
+  --elevation-2: 0 4px 12px rgb(0 0 0 / 0.08);
+
+  // Layout
+  --sidenav-width: 248px;
+  --sidenav-collapsed-width: 72px;
+  --toolbar-height: 60px;
+  --content-max-width: 1440px;
+
+  // Status colors (background / foreground), shared by chips, timeline, charts
+  --status-neutral-bg: light-dark(#eef0f3, #2b2f36);
+  --status-neutral-fg: light-dark(#454c57, #c6ccd6);
+  --status-info-bg: light-dark(#e3efff, #1d3352);
+  --status-info-fg: light-dark(#1658b8, #a9c9ff);
+  --status-success-bg: light-dark(#e2f6ea, #183d29);
+  --status-success-fg: light-dark(#1b7a45, #9ee0b8);
+  --status-warning-bg: light-dark(#fff2d9, #45351a);
+  --status-warning-fg: light-dark(#8a5a00, #f5cf87);
+  --status-danger-bg: light-dark(#fde6e6, #4a1f22);
+  --status-danger-fg: light-dark(#b3261e, #ffb4ab);
+
+  // Brand surfaces
+  --brand-gradient: linear-gradient(135deg, #0b3d91 0%, #0f6cbd 55%, #1aa3c8 100%);
+}

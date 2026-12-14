@@ -1,0 +1,93 @@
+<header class="toolbar">
+  <button
+    mat-icon-button
+    type="button"
+    (click)="menuToggled.emit()"
+    [attr.aria-label]="text.toggleNav"
+  >
+    <mat-icon>menu</mat-icon>
+  </button>
+
+  <form class="search" role="search" (submit)="submitSearch($event)">
+    <mat-icon aria-hidden="true">search</mat-icon>
+    <input
+      type="search"
+      [formControl]="search"
+      [placeholder]="text.search"
+      [attr.aria-label]="text.search"
+      autocomplete="off"
+    />
+  </form>
+
+  <span class="spacer"></span>
+
+  <button
+    mat-stroked-button
+    type="button"
+    class="role-button"
+    [matMenuTriggerFor]="roleMenu"
+    [matTooltip]="text.viewAs"
+  >
+    <mat-icon>badge</mat-icon>
+    <span class="role-label">{{ roleLabel() }}</span>
+  </button>
+  <mat-menu #roleMenu="matMenu">
+    <div class="menu-heading">{{ text.viewAs }}</div>
+    @for (role of roles; track role) {
+      <button mat-menu-item type="button" (click)="switchRole(role)">
+        <mat-icon>{{
+          user()?.role === role ? 'radio_button_checked' : 'radio_button_unchecked'
+        }}</mat-icon>
+        <span>{{ roleLabels[role] }}</span>
+      </button>
+    }
+  </mat-menu>
+
+  <button
+    mat-icon-button
+    type="button"
+    (click)="theme.toggle()"
+    [attr.aria-label]="theme.isDark() ? text.lightMode : text.darkMode"
+    [matTooltip]="theme.isDark() ? text.lightMode : text.darkMode"
+  >
+    <mat-icon>{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+  </button>
+
+  <button
+    mat-icon-button
+    type="button"
+    [attr.aria-label]="text.notifications"
+    [matTooltip]="text.notifications"
+    [matMenuTriggerFor]="notifyMenu"
+  >
+    <mat-icon>notifications</mat-icon>
+  </button>
+  <mat-menu #notifyMenu="matMenu">
+    <div class="menu-heading">{{ text.notifications }}</div>
+    <div class="menu-empty">You're all caught up.</div>
+  </mat-menu>
+
+  <button
+    class="avatar-button"
+    type="button"
+    [matMenuTriggerFor]="userMenu"
+    [attr.aria-label]="text.profile"
+  >
+    <span class="avatar">{{ initials() }}</span>
+  </button>
+  <mat-menu #userMenu="matMenu" xPosition="before">
+    <div class="user-card">
+      <span class="avatar large">{{ initials() }}</span>
+      <div>
+        <div class="user-name">{{ user()?.fullName }}</div>
+        <div class="user-meta">{{ user()?.email }}</div>
+        <div class="user-meta">{{ roleLabel() }}</div>
+      </div>
+    </div>
+    <mat-divider />
+    <button mat-menu-item type="button" (click)="signOut()">
+      <mat-icon>logout</mat-icon>
+      <span>{{ authText.signOut }}</span>
+    </button>
+  </mat-menu>
+</header>

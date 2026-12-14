@@ -1,0 +1,36 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.container {
+  height: 100%;
+  background: var(--mat-sys-surface-container-lowest);
+}
+
+.sidenav {
+  width: var(--sidenav-width);
+  border-inline-end: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 0;
+  background: var(--mat-sys-surface);
+  transition: width 200ms ease;
+
+  &.collapsed {
+    width: var(--sidenav-collapsed-width);
+  }
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.content {
+  flex: 1 0 auto;
+  padding: var(--space-6);
+
+  @media (max-width: 599.98px) {
+    padding: var(--space-4);
+  }
+}

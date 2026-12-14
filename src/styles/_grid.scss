@@ -1,0 +1,25 @@
+// AG Grid theme is configured in TypeScript (shared/components/data-grid/grid-theme.ts)
+// using Material variables, so it follows light and dark mode.
+.app-data-grid {
+  .ag-root-wrapper {
+    border-radius: var(--radius-md);
+  }
+
+  .ag-row {
+    cursor: pointer;
+  }
+
+  .cell-strong {
+    font-weight: 600;
+    color: var(--mat-sys-primary);
+  }
+
+  .cell-num {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.app-data-grid .cell-warn {
+  font-weight: 600;
+  color: var(--status-warning-fg);
+}

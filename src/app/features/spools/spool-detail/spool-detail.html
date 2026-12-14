@@ -1,0 +1,163 @@
+<div class="page">
+  @if (store.detailError(); as error) {
+    <div class="card">
+      <app-error-state [title]="text.notFound" [message]="error.message" (retry)="reload()" />
+    </div>
+  } @else if (spool(); as s) {
+    <app-page-header [title]="s.spoolNo" [subtitle]="s.lineNo" [breadcrumbs]="breadcrumbs()">
+      @if (statusConfig(); as config) {
+        <app-status-chip headerBadge [config]="config" />
+      }
+
+      @if (mayAdvance() && rules()?.next) {
+        <span [matTooltip]="rules()?.advance?.reason ?? ''">
+          <button
+            mat-flat-button
+            type="button"
+            [disabled]="!canAdvance() || store.saving()"
+            (click)="advance()"
+          >
+            <mat-icon>arrow_forward</mat-icon>
+            {{ text.advance(rules()?.nextLabel ?? '') }}
+          </button>
+        </span>
+      }
+      <span [matTooltip]="rules()?.edit?.reason ?? ''">
+        <a mat-stroked-button [routerLink]="links.spoolEdit(s.id)" [disabled]="!canEdit()">
+          <mat-icon>edit</mat-icon>
+          {{ common.edit }}
+        </a>
+      </span>
+      <button
+        mat-icon-button
+        type="button"
+        [matMenuTriggerFor]="moreMenu"
+        aria-label="More actions"
+      >
+        <mat-icon>more_vert</mat-icon>
+      </button>
+      <mat-menu #moreMenu="matMenu" xPosition="before">
+        <button mat-menu-item type="button" [disabled]="!canDelete()" (click)="remove()">
+          <mat-icon>delete</mat-icon>
+          <span>{{ common.delete }}</span>
+        </button>
+        @if (!canDelete() && rules()?.delete?.reason; as reason) {
+          <div class="menu-note">{{ reason }}</div>
+        }
+      </mat-menu>
+    </app-page-header>
+
+    @if (store.detailLoading() || store.saving()) {
+      <mat-progress-bar mode="indeterminate" class="top-progress" />
+    }
+
+    @if (s.holdReason) {
+      <div class="hold-banner" role="status">
+        <mat-icon>pause_circle</mat-icon>
+        <div>
+          <strong>{{ text.onHold }}</strong>
+          <span>{{ s.holdReason }}</span>
+        </div>
+      </div>
+    }
+
+    <div class="layout">
+      <section class="main">
+        <div class="card progress-card">
+          <div class="progress-head">
+            <span>{{ text.progress }}</span>
+            <strong>{{ rules()?.progress ?? 0 }}%</strong>
+          </div>
+          <mat-progress-bar mode="determinate" [value]="rules()?.progress ?? 0" />
+        </div>
+
+        <div class="card tabs-card">
+          <mat-tab-group animationDuration="0ms" mat-stretch-tabs="false">
+            <mat-tab [label]="text.tabs.overview">
+              <dl class="facts">
+                @for (fact of facts(); track fact.label) {
+                  <div class="fact">
+                    <dt>{{ fact.label }}</dt>
+                    <dd>{{ fact.value || common.noValue }}</dd>
+                  </div>
+                }
+              </dl>
+              @if (s.remarks) {
+                <div class="remarks">
+                  <h3>{{ text.sections.notes }}</h3>
+                  <p>{{ s.remarks }}</p>
+                </div>
+              }
+            </mat-tab>
+
+            <mat-tab [label]="text.tabs.joints + ' (' + store.joints().length + ')'">
+              <div class="tab-body">
+                <app-data-grid
+                  stateKey="spool-joints"
+                  [csvFileName]="s.spoolNo + '-joints'"
+                  rowIdField="id"
+                  [columnDefs]="jointColumns"
+                  [rows]="store.joints()"
+                  [total]="store.joints().length"
+                  [loading]="store.detailLoading()"
+                  [paginated]="false"
+                >
+                  <app-empty-state
+                    gridEmpty
+                    icon="local_fire_department"
+                    [title]="text.jointsEmpty"
+                  />
+                </app-data-grid>
+              </div>
+            </mat-tab>
+
+            <mat-tab [label]="text.tabs.history">
+              <div class="tab-body">
+                @if (store.history().length) {
+                  <ul class="history">
+                    @for (entry of store.history(); track entry.id) {
+                      <li>
+                        <span class="dot" aria-hidden="true"></span>
+                        <div>
+                          <div class="history-title">
+                            {{ entry.status | statusLabel: statusMap }}
+                          </div>
+                          <div class="history-meta">
+                            {{ entry.by }} · {{ entry.at | appDate: 'dateTime' }}
+                          </div>
+                          @if (entry.note) {
+                            <div class="history-note">{{ entry.note }}</div>
+                          }
+                        </div>
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <app-empty-state icon="history" [title]="text.historyEmpty" />
+                }
+              </div>
+            </mat-tab>
+          </mat-tab-group>
+        </div>
+      </section>
+
+      <aside class="aside">
+        <div class="card qr-card">
+          <h2>{{ text.label }}</h2>
+          <app-qr-code [value]="qrValue()" [label]="text.label + ' ' + s.spoolNo" [size]="148" />
+          <div class="qr-text">
+            <strong>{{ s.spoolNo }}</strong>
+            <span>{{ s.isoDrawingNo }}</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>{{ text.timeline }}</h2>
+          <app-spool-timeline [status]="s.status" [history]="store.history()" />
+        </div>
+      </aside>
+    </div>
+  } @else {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</div>

@@ -1,0 +1,68 @@
+<div class="page">
+  <app-page-header [title]="text.title" [subtitle]="text.subtitle">
+    @if (canCreate()) {
+      <a mat-flat-button [routerLink]="links.spoolCreate">
+        <mat-icon>add</mat-icon>
+        {{ text.create }}
+      </a>
+    }
+  </app-page-header>
+
+  @if (store.error(); as error) {
+    <div class="card">
+      <app-error-state [message]="error.message" (retry)="store.load()" />
+    </div>
+  } @else {
+    <app-data-grid
+      stateKey="spools"
+      csvFileName="spools"
+      rowIdField="id"
+      [columnDefs]="columns"
+      [rows]="store.rows()"
+      [total]="store.total()"
+      [loading]="store.loading()"
+      [pageIndex]="store.query().page"
+      [pageSize]="store.query().pageSize"
+      (rowClicked)="openSpool($event)"
+      (pageChanged)="onPage($event)"
+      (sortChanged)="onSort($event)"
+    >
+      <div gridToolbar class="filters" [formGroup]="filters">
+        <mat-form-field class="search" subscriptSizing="dynamic">
+          <mat-icon matPrefix>search</mat-icon>
+          <mat-label>{{ text.searchPlaceholder }}</mat-label>
+          <input matInput type="search" formControlName="search" autocomplete="off" />
+        </mat-form-field>
+
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ text.filterStatus }}</mat-label>
+          <mat-select formControlName="status">
+            <mat-option value="">{{ text.allStatuses }}</mat-option>
+            @for (status of statuses; track status) {
+              <mat-option [value]="status">{{ statusConfig[status].label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ text.filterProject }}</mat-label>
+          <mat-select formControlName="projectId">
+            <mat-option value="">{{ text.allProjects }}</mat-option>
+            @for (project of store.projects(); track project.id) {
+              <mat-option [value]="project.id">{{ project.code }} · {{ project.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <app-empty-state
+        gridEmpty
+        icon="search_off"
+        [title]="text.emptyTitle"
+        [message]="text.emptyMessage"
+      >
+        <button mat-stroked-button type="button" (click)="clearFilters()">Clear filters</button>
+      </app-empty-state>
+    </app-data-grid>
+  }
+</div>

@@ -1,0 +1,25 @@
+<ol class="timeline">
+  @for (step of steps(); track step.status) {
+    <li
+      class="step"
+      [class]="step.state"
+      [class.flagged]="!!step.flag"
+      [attr.aria-current]="step.state === 'current' ? 'step' : null"
+    >
+      <span class="marker" aria-hidden="true">
+        <span class="material-symbols-outlined">
+          {{ step.state === 'done' ? 'check' : step.flag ? step.flag.icon : step.config.icon }}
+        </span>
+      </span>
+      <div class="body">
+        <span class="label">{{ step.config.label }}</span>
+        @if (step.flag) {
+          <span class="flag">{{ step.flag.label }}</span>
+        }
+        @if (step.at) {
+          <span class="date">{{ step.at | appDate: 'dateTime' }}</span>
+        }
+      </div>
+    </li>
+  }
+</ol>

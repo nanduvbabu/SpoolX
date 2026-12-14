@@ -1,0 +1,76 @@
+<div class="toolbar">
+  <div class="toolbar-start"><ng-content select="[gridToolbar]" /></div>
+  <div class="toolbar-end">
+    <button
+      mat-icon-button
+      type="button"
+      [matMenuTriggerFor]="columnMenu"
+      matTooltip="Columns"
+      aria-label="Choose columns"
+    >
+      <mat-icon>view_column</mat-icon>
+    </button>
+    <button
+      mat-icon-button
+      type="button"
+      (click)="exportCsv()"
+      [matTooltip]="text.exportCsv"
+      [attr.aria-label]="text.exportCsv"
+    >
+      <mat-icon>download</mat-icon>
+    </button>
+  </div>
+</div>
+
+<mat-menu #columnMenu="matMenu" class="column-menu">
+  @for (col of columns(); track col.colId) {
+    <div
+      class="column-option"
+      mat-menu-item
+      [disableRipple]="true"
+      (click)="$event.stopPropagation()"
+      (keydown.enter)="toggleColumn(col.colId, !col.visible)"
+      tabindex="0"
+    >
+      <mat-checkbox [checked]="col.visible" (change)="toggleColumn(col.colId, $event.checked)">
+        {{ col.header }}
+      </mat-checkbox>
+    </div>
+  }
+</mat-menu>
+
+<div class="grid-frame">
+  @if (loading()) {
+    <mat-progress-bar class="loading-bar" mode="indeterminate" />
+  }
+  <ag-grid-angular
+    class="grid"
+    [class.hidden]="isEmpty()"
+    [style.height.px]="height()"
+    [theme]="theme"
+    [rowData]="mutableRows()"
+    [columnDefs]="sizedColumnDefs()"
+    [defaultColDef]="defaultColDef"
+    [gridOptions]="gridOptions"
+    [getRowId]="getRowId()"
+    (gridReady)="onGridReady($event)"
+    (rowClicked)="onRowClicked($event)"
+    (sortChanged)="onSortChanged()"
+    (columnResized)="onColumnLayoutChanged()"
+    (columnMoved)="onColumnLayoutChanged()"
+  />
+  @if (isEmpty()) {
+    <div class="empty"><ng-content select="[gridEmpty]" /></div>
+  }
+</div>
+
+@if (paginated() && total() > 0) {
+  <mat-paginator
+    [length]="total()"
+    [pageIndex]="pageIndex()"
+    [pageSize]="pageSize()"
+    [pageSizeOptions]="pageSizeOptions"
+    [showFirstLastButtons]="true"
+    (page)="onPage($event)"
+  />
+}

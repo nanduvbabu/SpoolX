@@ -1,0 +1,187 @@
+<div class="page narrow">
+  <app-page-header [title]="title()" [breadcrumbs]="breadcrumbs()" />
+
+  @if (!loaded()) {
+    <mat-progress-bar mode="indeterminate" />
+  } @else {
+    @if (lockedReason(); as reason) {
+      <div class="alert" role="status">
+        <mat-icon>lock</mat-icon>
+        <span>{{ reason }}</span>
+      </div>
+    }
+    @if (errorMessage(); as message) {
+      <div class="alert" role="alert">
+        <mat-icon>error</mat-icon>
+        <span>{{ message }}</span>
+      </div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <section class="card section">
+        <header>
+          <h2>{{ text.sections.identification }}</h2>
+          <p class="text-muted">Spool number, project and drawing reference.</p>
+        </header>
+        <div class="fields">
+          <mat-form-field>
+            <mat-label>Spool no.</mat-label>
+            <input matInput formControlName="spoolNo" placeholder="SP-1042-01" />
+            <mat-hint>Format SP-1042-01</mat-hint>
+            <mat-error>{{
+              form.controls.spoolNo.errors | fieldError: 'Spool no.' : 'SP-1042-01'
+            }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Project</mat-label>
+            <mat-select formControlName="projectId">
+              @for (project of store.projects(); track project.id) {
+                <mat-option [value]="project.id"
+                  >{{ project.code }} · {{ project.name }}</mat-option
+                >
+              }
+            </mat-select>
+            <mat-error>{{ form.controls.projectId.errors | fieldError: 'Project' }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Line no.</mat-label>
+            <input matInput formControlName="lineNo" placeholder='6"-P-1042-A1A' />
+            <mat-error>{{
+              form.controls.lineNo.errors | fieldError: 'Line no.' : '6&quot;-P-1042-A1A'
+            }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>ISO drawing no.</mat-label>
+            <input matInput formControlName="isoDrawingNo" placeholder="ISO-P-2401-1042-01" />
+            <mat-error>{{
+              form.controls.isoDrawingNo.errors | fieldError: 'ISO drawing no.'
+            }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field class="small">
+            <mat-label>Revision</mat-label>
+            <input matInput formControlName="revision" [maxlength]="limits.revisionMaxLength" />
+            <mat-error>{{ form.controls.revision.errors | fieldError: 'Revision' }}</mat-error>
+          </mat-form-field>
+        </div>
+      </section>
+
+      <section class="card section">
+        <header>
+          <h2>{{ text.sections.pipe }}</h2>
+          <p class="text-muted">Pipe size, schedule, material grade and weight.</p>
+        </header>
+        <div class="fields">
+          <mat-form-field>
+            <mat-label>Size</mat-label>
+            <input matInput type="number" formControlName="sizeInch" step="0.5" />
+            <span matTextSuffix>inch</span>
+            <mat-error>{{ form.controls.sizeInch.errors | fieldError: 'Size' }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Schedule</mat-label>
+            <mat-select formControlName="schedule">
+              @for (schedule of schedules; track schedule) {
+                <mat-option [value]="schedule">{{ schedule }}</mat-option>
+              }
+            </mat-select>
+            <mat-error>{{ form.controls.schedule.errors | fieldError: 'Schedule' }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Material</mat-label>
+            <mat-select formControlName="material">
+              @for (material of materials; track material) {
+                <mat-option [value]="material">{{ materialLabels[material] }}</mat-option>
+              }
+            </mat-select>
+            <mat-error>{{ form.controls.material.errors | fieldError: 'Material' }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Weight</mat-label>
+            <input matInput type="number" formControlName="weightKg" />
+            <span matTextSuffix>kg</span>
+            <mat-error>{{ form.controls.weightKg.errors | fieldError: 'Weight' }}</mat-error>
+          </mat-form-field>
+        </div>
+      </section>
+
+      <section class="card section">
+        <header>
+          <h2>{{ text.sections.production }}</h2>
+          <p class="text-muted">Joints, NDT coverage, fabrication bay and due date.</p>
+        </header>
+        <div class="fields">
+          <mat-form-field>
+            <mat-label>Number of joints</mat-label>
+            <input matInput type="number" formControlName="jointCount" />
+            <mat-error>{{
+              form.controls.jointCount.errors | fieldError: 'Number of joints'
+            }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>NDT required</mat-label>
+            <mat-select formControlName="ndtPercent">
+              @for (percent of ndtOptions; track percent) {
+                <mat-option [value]="percent">{{ percent }}%</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Fabrication bay</mat-label>
+            <mat-select formControlName="bay">
+              @for (bay of bays; track bay) {
+                <mat-option [value]="bay">{{ bay }}</mat-option>
+              }
+            </mat-select>
+            <mat-error>{{ form.controls.bay.errors | fieldError: 'Fabrication bay' }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Required by</mat-label>
+            <input matInput formControlName="requiredDate" [matDatepicker]="picker" />
+            <mat-datepicker-toggle matIconSuffix [for]="picker" />
+            <mat-datepicker #picker />
+            <mat-error>{{
+              form.controls.requiredDate.errors | fieldError: 'Required by'
+            }}</mat-error>
+          </mat-form-field>
+        </div>
+      </section>
+
+      <section class="card section">
+        <header>
+          <h2>{{ text.sections.notes }}</h2>
+        </header>
+        <mat-form-field class="full">
+          <mat-label>Remarks</mat-label>
+          <textarea
+            matInput
+            formControlName="remarks"
+            rows="3"
+            [maxlength]="limits.remarksMaxLength"
+          ></textarea>
+          <mat-hint align="end"
+            >{{ form.controls.remarks.value.length }} / {{ limits.remarksMaxLength }}</mat-hint
+          >
+          <mat-error>{{ form.controls.remarks.errors | fieldError: 'Remarks' }}</mat-error>
+        </mat-form-field>
+      </section>
+
+      <div class="actions">
+        <button mat-button type="button" (click)="cancel()">{{ common.cancel }}</button>
+        <button mat-flat-button type="submit" [disabled]="store.saving() || !editable()">
+          <mat-icon>save</mat-icon>
+          {{ isEdit() ? common.save : text.create }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

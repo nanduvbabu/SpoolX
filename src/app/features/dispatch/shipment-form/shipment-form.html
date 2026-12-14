@@ -1,0 +1,96 @@
+<div class="page narrow">
+  <app-page-header [title]="text.createTitle" [breadcrumbs]="breadcrumbs" />
+  @if (errorMessage(); as message) {
+    <div class="alert" role="alert">
+      <mat-icon>error</mat-icon><span>{{ message }}</span>
+    </div>
+  }
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="page">
+    <section class="card form-section">
+      <header>
+        <h2>Delivery</h2>
+        <p>Where the spools go and who takes them.</p>
+      </header>
+      <div class="form-fields">
+        <mat-form-field>
+          <mat-label>Project</mat-label>
+          <mat-select formControlName="projectId">
+            @for (project of store.projects(); track project.id) {
+              <mat-option [value]="project.id">{{ project.code }} · {{ project.name }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ form.controls.projectId.errors | fieldError: 'Project' }}</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Destination</mat-label>
+          <mat-select formControlName="destination">
+            @for (d of destinations; track d) {
+              <mat-option [value]="d">{{ d }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ form.controls.destination.errors | fieldError: 'Destination' }}</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Vehicle no.</mat-label>
+          <input matInput formControlName="vehicleNo" placeholder="AD 4-21837" />
+          <mat-error>{{
+            form.controls.vehicleNo.errors | fieldError: 'Vehicle no.' : 'AD 4-21837'
+          }}</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Driver</mat-label>
+          <input matInput formControlName="driverName" />
+          <mat-error>{{ form.controls.driverName.errors | fieldError: 'Driver' }}</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Planned date</mat-label>
+          <input matInput formControlName="plannedDate" [matDatepicker]="planned" />
+          <mat-datepicker-toggle matIconSuffix [for]="planned" />
+          <mat-datepicker #planned />
+          <mat-error>{{ form.controls.plannedDate.errors | fieldError: 'Planned date' }}</mat-error>
+        </mat-form-field>
+      </div>
+    </section>
+
+    <section class="card form-section">
+      <header class="spools-header">
+        <div>
+          <h2>{{ text.selectSpools }}</h2>
+          <p>Only packed spools that are not on another shipment are listed.</p>
+        </div>
+        <span class="total"
+          >{{ text.totalWeight }}: <strong>{{ selectedWeight() }} kg</strong></span
+        >
+      </header>
+      @if (loadingSpools()) {
+        <mat-progress-bar mode="indeterminate" />
+      } @else if (!form.controls.projectId.value) {
+        <p class="muted">Choose a project first.</p>
+      } @else if (!packed().length) {
+        <app-empty-state icon="inventory_2" [title]="text.noPackedSpools" />
+      } @else {
+        <mat-selection-list formControlName="spoolIds" class="spool-list">
+          @for (spool of packed(); track spool.id) {
+            <mat-list-option [value]="spool.id" togglePosition="before">
+              <span matListItemTitle>{{ spool.spoolNo }}</span>
+              <span matListItemLine
+                >{{ spool.lineNo }} · {{ gradeLabels[spool.material] }} ·
+                {{ spool.weightKg }} kg</span
+              >
+            </mat-list-option>
+          }
+        </mat-selection-list>
+      }
+      @if (form.controls.spoolIds.touched && form.controls.spoolIds.invalid) {
+        <p class="error" role="alert">{{ text.selectAtLeastOne }}</p>
+      }
+    </section>
+
+    <div class="form-actions">
+      <button mat-button type="button" (click)="cancel()">{{ common.cancel }}</button>
+      <button mat-flat-button type="submit" [disabled]="store.saving()">
+        <mat-icon>local_shipping</mat-icon>{{ text.create }}
+      </button>
+    </div>
+  </form>
+</div>

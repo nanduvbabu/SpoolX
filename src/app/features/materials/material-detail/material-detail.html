@@ -1,0 +1,118 @@
+<div class="page">
+  @if (store.detailError(); as error) {
+    <div class="card">
+      <app-error-state
+        [title]="text.notFound"
+        [message]="error.message"
+        (retry)="store.loadHeat(id())"
+      />
+    </div>
+  } @else if (heat(); as h) {
+    <app-page-header
+      [title]="'Heat ' + h.heatNo"
+      [subtitle]="h.supplier"
+      [breadcrumbs]="breadcrumbs()"
+    >
+      @if (statusConfig(); as config) {
+        <app-status-chip headerBadge [config]="config" />
+      }
+      @if (canIssue()) {
+        <span [matTooltip]="issueRule().reason ?? ''">
+          <button
+            mat-flat-button
+            type="button"
+            [disabled]="!issueRule().allowed || store.saving()"
+            (click)="openIssue()"
+          >
+            <mat-icon>output</mat-icon>{{ text.issue }}
+          </button>
+        </span>
+      }
+      @if (canInspect()) {
+        <button mat-stroked-button type="button" [matMenuTriggerFor]="statusMenu">
+          <mat-icon>fact_check</mat-icon>Inspection
+        </button>
+        <mat-menu #statusMenu="matMenu" xPosition="before">
+          <button
+            mat-menu-item
+            type="button"
+            [disabled]="h.status === statuses.Accepted"
+            (click)="setStatus(statuses.Accepted)"
+          >
+            <mat-icon>check_circle</mat-icon>{{ text.accept }}
+          </button>
+          <button
+            mat-menu-item
+            type="button"
+            [disabled]="h.status === statuses.Quarantined"
+            (click)="setStatus(statuses.Quarantined)"
+          >
+            <mat-icon>block</mat-icon>{{ text.quarantine }}
+          </button>
+          <button
+            mat-menu-item
+            type="button"
+            [disabled]="h.status === statuses.Rejected"
+            (click)="setStatus(statuses.Rejected)"
+          >
+            <mat-icon>cancel</mat-icon>{{ text.reject }}
+          </button>
+        </mat-menu>
+      }
+    </app-page-header>
+
+    @if (store.saving()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+    @if (!issueRule().allowed && issueRule().reason; as reason) {
+      <div class="alert warning" role="status">
+        <mat-icon>info</mat-icon><span>{{ reason }}</span>
+      </div>
+    }
+
+    <div class="stat-grid">
+      <app-stat-card
+        label="Received"
+        [value]="h.quantity + ' ' + unit()"
+        icon="inventory_2"
+        tone="info"
+      />
+      <app-stat-card
+        label="Issued"
+        [value]="h.issuedQuantity + ' ' + unit()"
+        icon="output"
+        tone="neutral"
+      />
+      <app-stat-card
+        label="Balance"
+        [value]="remaining() + ' ' + unit()"
+        icon="inventory"
+        [tone]="remaining() ? 'success' : 'warning'"
+      />
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">Material details</h2>
+      <app-fact-list [facts]="facts()" />
+    </div>
+
+    <div>
+      <h2 class="section-title">{{ text.issues }}</h2>
+      <app-data-grid
+        stateKey="heat-issues"
+        [csvFileName]="h.heatNo + '-issues'"
+        rowIdField="id"
+        [columnDefs]="issueColumns"
+        [rows]="store.issues()"
+        [total]="store.issues().length"
+        [loading]="store.detailLoading()"
+        [paginated]="false"
+        (rowClicked)="openSpool($event)"
+      >
+        <app-empty-state gridEmpty icon="output" [title]="text.noIssues" />
+      </app-data-grid>
+    </div>
+  } @else {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</div>

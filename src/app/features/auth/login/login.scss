@@ -1,0 +1,245 @@
+:host {
+  display: block;
+  min-height: 100%;
+}
+
+.login {
+  display: grid;
+  grid-template-columns: minmax(380px, 5fr) 7fr;
+  min-height: 100vh;
+
+  @media (max-width: 959.98px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.brand-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--space-10);
+  overflow: hidden;
+  background: var(--brand-gradient);
+  color: #fff;
+
+  @media (max-width: 959.98px) {
+    display: none;
+  }
+}
+
+.brand,
+.mobile-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+
+  .name {
+    font: var(--mat-sys-title-large);
+    font-weight: 700;
+  }
+}
+
+.brand .logo {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: rgb(255 255 255 / 0.16);
+}
+
+.pitch {
+  position: relative;
+  z-index: 1;
+  max-width: 440px;
+
+  h2 {
+    margin: 0 0 var(--space-3);
+    font: var(--mat-sys-display-small);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    margin: 0 0 var(--space-8);
+    opacity: 0.85;
+    font: var(--mat-sys-body-large);
+  }
+
+  ul {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    opacity: 0.95;
+  }
+}
+
+.brand-footer {
+  position: relative;
+  z-index: 1;
+  opacity: 0.7;
+  font: var(--mat-sys-body-small);
+}
+
+// Decorative pipe rings.
+.pipe-art {
+  position: absolute;
+  inset-inline-end: -140px;
+  inset-block-end: -140px;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  border: 48px solid rgb(255 255 255 / 0.08);
+  box-shadow: 0 0 0 60px rgb(255 255 255 / 0.04);
+}
+
+.form-panel {
+  display: grid;
+  place-items: center;
+  padding: var(--space-8) var(--space-6);
+  background: var(--mat-sys-surface);
+}
+
+.form-card {
+  width: min(440px, 100%);
+}
+
+.mobile-brand {
+  display: none;
+  margin-block-end: var(--space-8);
+  color: var(--mat-sys-primary);
+
+  .logo {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    background: var(--brand-gradient);
+    color: #fff;
+  }
+
+  @media (max-width: 959.98px) {
+    display: flex;
+  }
+}
+
+h1 {
+  margin: 0;
+  font: var(--mat-sys-headline-medium);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.subtitle {
+  margin: var(--space-2) 0 var(--space-6);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.alert {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-end: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--status-danger-bg);
+  color: var(--status-danger-fg);
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block: calc(var(--space-2) * -1) var(--space-4);
+}
+
+.submit {
+  height: 48px;
+  font-size: 15px;
+
+  mat-spinner {
+    margin-inline: auto;
+  }
+}
+
+.demo {
+  margin-block-start: var(--space-8);
+  padding-block-start: var(--space-6);
+  border-block-start: 1px solid var(--mat-sys-outline-variant);
+}
+
+.demo-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-block-end: var(--space-3);
+
+  h2 {
+    margin: 0;
+    font: var(--mat-sys-title-small);
+  }
+
+  span {
+    font: var(--mat-sys-body-small);
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.demo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: var(--space-2);
+}
+
+.demo-account {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--radius-md);
+  background: var(--mat-sys-surface-container-low);
+  color: var(--mat-sys-on-surface);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--mat-sys-primary);
+    background: var(--mat-sys-surface-container);
+    outline: none;
+  }
+}
+
+.demo-role {
+  font: var(--mat-sys-label-large);
+}
+
+.demo-email {
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}

@@ -1,0 +1,53 @@
+<div class="page">
+  <app-page-header [title]="text.title" [subtitle]="text.subtitle">
+    @if (canCreate()) {
+      <a mat-flat-button [routerLink]="links.projectCreate"
+        ><mat-icon>add</mat-icon>{{ text.create }}</a
+      >
+    }
+  </app-page-header>
+
+  @if (store.listError(); as error) {
+    <div class="card"><app-error-state [message]="error.message" (retry)="store.load()" /></div>
+  } @else {
+    <app-data-grid
+      stateKey="projects"
+      csvFileName="projects"
+      rowIdField="id"
+      [columnDefs]="columns"
+      [rows]="store.items()"
+      [total]="store.total()"
+      [loading]="store.listLoading()"
+      [pageIndex]="store.listQuery().page"
+      [pageSize]="store.listQuery().pageSize"
+      (rowClicked)="open($event)"
+      (pageChanged)="store.setPage($event.pageIndex, $event.pageSize)"
+      (sortChanged)="store.setSort($event)"
+    >
+      <div gridToolbar class="grid-filters" [formGroup]="filters">
+        <mat-form-field class="grow" subscriptSizing="dynamic">
+          <mat-icon matPrefix>search</mat-icon>
+          <mat-label>{{ text.searchPlaceholder }}</mat-label>
+          <input matInput type="search" formControlName="search" autocomplete="off" />
+        </mat-form-field>
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>Status</mat-label>
+          <mat-select formControlName="status">
+            <mat-option value="">{{ text.allStatuses }}</mat-option>
+            @for (status of statuses; track status) {
+              <mat-option [value]="status">{{ statusConfig[status].label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <app-empty-state
+        gridEmpty
+        icon="folder_off"
+        [title]="text.emptyTitle"
+        [message]="text.emptyMessage"
+      >
+        <button mat-stroked-button type="button" (click)="clear()">Clear filters</button>
+      </app-empty-state>
+    </app-data-grid>
+  }
+</div>

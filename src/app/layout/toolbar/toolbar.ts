@@ -14,8 +14,14 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
-import { APP_LINKS, MESSAGES, ROLE_LABELS } from '@core/constants';
-import { UserRole } from '@core/enums';
+import {
+  APP_LINKS,
+  isDepartmentEnabled,
+  MESSAGES,
+  ROLE_LABELS,
+  SEARCH_LINK,
+} from '@core/constants';
+import { Department, UserRole } from '@core/enums';
 import { deepestRoute, routePermissions } from '@core/guards/permission.guard';
 import { AuthService } from '@core/services/auth.service';
 import { NotificationService } from '@core/services/notification.service';
@@ -47,6 +53,9 @@ export class Toolbar {
   protected readonly theme = inject(ThemeService);
 
   protected readonly text = MESSAGES.shell;
+  protected readonly searchLabel = isDepartmentEnabled(Department.Fabrication)
+    ? MESSAGES.shell.search
+    : MESSAGES.shell.searchPaint;
   protected readonly authText = MESSAGES.auth;
   protected readonly roles = Object.values(UserRole);
   protected readonly roleLabels = ROLE_LABELS;
@@ -69,7 +78,7 @@ export class Toolbar {
   protected submitSearch(event: Event): void {
     event.preventDefault();
     const term = this.search.value.trim();
-    this.router.navigate(APP_LINKS.spools, { queryParams: { q: term || null } });
+    this.router.navigate(SEARCH_LINK, { queryParams: { q: term || null } });
   }
 
   protected switchRole(role: UserRole): void {

@@ -1,0 +1,11 @@
+<ul class="checks" aria-live="polite">
+  @for (check of checks(); track check.label) {
+    <li [class.failed]="!check.passed">
+      <span class="material-symbols-outlined" aria-hidden="true">{{
+        check.passed ? 'check_circle' : 'cancel'
+      }}</span>
+      <span class="label">{{ check.label }}</span>
+      <span class="verdict">{{ check.passed ? passLabel : failLabel }}</span>
+    </li>
+  }
+</ul>

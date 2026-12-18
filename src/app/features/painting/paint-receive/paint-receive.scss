@@ -1,0 +1,74 @@
+.lines-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.summary {
+  font: var(--mat-sys-label-large);
+  font-variant-numeric: tabular-nums;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// One row per item on wide screens; the fields wrap into a small card on narrow ones.
+.line {
+  display: grid;
+  grid-template-columns:
+    28px minmax(130px, 1.2fr) minmax(120px, 1fr) minmax(180px, 2fr) minmax(72px, 0.6fr)
+    minmax(100px, 0.8fr) minmax(100px, 0.8fr) minmax(150px, 1.3fr) auto;
+  gap: var(--space-2);
+  align-items: start;
+
+  @media (max-width: 1200px) {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    padding: var(--space-3);
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: var(--radius-md);
+
+    .description {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+.line-no {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  font: var(--mat-sys-label-large);
+  color: var(--mat-sys-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+
+  @media (max-width: 1200px) {
+    grid-column: 1 / -1;
+    place-items: center start;
+    height: auto;
+  }
+}
+
+.line-actions {
+  display: flex;
+  align-items: center;
+  height: 56px;
+
+  @media (max-width: 1200px) {
+    justify-content: flex-end;
+    grid-column: 1 / -1;
+    height: auto;
+  }
+}
+
+.span-all {
+  grid-column: 1 / -1;
+}

@@ -1,0 +1,27 @@
+<div class="toolbar">
+  <button mat-button type="button" (click)="toggleAll()">
+    {{ allSelected() ? text.clearSelection : text.selectAll }}
+  </button>
+  <span class="summary" aria-live="polite">{{ summary() }}</span>
+</div>
+<mat-selection-list class="items" [formControl]="control()" [attr.aria-label]="text.itemsSection">
+  @for (item of items(); track item.id) {
+    <mat-list-option [value]="item.id" togglePosition="before">
+      <span matListItemTitle class="title">
+        {{ item.markNo }}
+        @if (item.reworkStep) {
+          <span class="rework">{{ text.rework }}</span>
+        }
+      </span>
+      <span matListItemLine
+        >{{ item.projectCode }} · {{ typeLabels[item.type] }} · {{ item.description }}</span
+      >
+      <span matListItemLine
+        >{{ item.systemCode }} · {{ item.quantity }} pcs · {{ item.weightKg }} kg
+        @if (item.areaM2) {
+          · {{ item.areaM2 }} m²
+        }
+      </span>
+    </mat-list-option>
+  }
+</mat-selection-list>

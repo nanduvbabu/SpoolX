@@ -20,15 +20,29 @@ const REQUIRES_VIEW: Readonly<Partial<Record<Permission, Permission>>> = {
   [Permission.NcrManage]: Permission.QualityView,
   [Permission.SurfaceUpdate]: Permission.SurfaceView,
   [Permission.ShipmentManage]: Permission.DispatchView,
+  [Permission.PaintReceive]: Permission.PaintView,
+  [Permission.PaintRecord]: Permission.PaintView,
+  [Permission.PaintDispatch]: Permission.PaintView,
+  [Permission.PaintSystemManage]: Permission.PaintView,
   [Permission.UserManage]: Permission.AdminView,
 };
 
 const roles = Object.values(UserRole);
 
 describe('ROLE_PERMISSIONS', () => {
-  it('lets every role open the home page, so a blocked route never redirects in a loop', () => {
+  it('lets every role open either home page, so a blocked route never redirects in a loop', () => {
     for (const role of roles) {
       expect(ROLE_PERMISSIONS[role], role).toContain(Permission.DashboardView);
+      expect(ROLE_PERMISSIONS[role], role).toContain(Permission.PaintView);
+    }
+  });
+
+  it('lets someone record each paint shop step besides the administrator', () => {
+    for (const permission of [Permission.PaintRecord, Permission.PaintDispatch]) {
+      const holders = roles.filter(
+        (r) => r !== UserRole.Admin && ROLE_PERMISSIONS[r].includes(permission),
+      );
+      expect(holders.length, permission).toBeGreaterThan(0);
     }
   });
 

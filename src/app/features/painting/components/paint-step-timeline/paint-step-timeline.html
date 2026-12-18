@@ -1,0 +1,32 @@
+<ol class="timeline">
+  @for (s of steps(); track s.step) {
+    <li
+      class="step"
+      [class]="s.state"
+      [class.flagged]="s.rework"
+      [attr.aria-current]="s.state === 'current' ? 'step' : null"
+    >
+      <span class="marker" aria-hidden="true">
+        <span class="material-symbols-outlined">{{
+          s.state === 'done' ? 'check' : s.rework ? 'build' : s.icon
+        }}</span>
+      </span>
+      <div class="body">
+        <span class="label">{{ s.label }}</span>
+        @if (s.done; as d) {
+          <span class="when">{{ d.doneOn | appDate }} · {{ d.by }}</span>
+          @if (d.summary) {
+            <span class="summary">{{ d.summary }}</span>
+          }
+        }
+        @for (r of s.rejected; track r.id) {
+          <div class="rejected">
+            <span class="flag">{{ rejectedLabel }}</span>
+            <span class="when">{{ r.doneOn | appDate }} · {{ r.by }}</span>
+            <span class="summary">{{ r.failures }}</span>
+          </div>
+        }
+      </div>
+    </li>
+  }
+</ol>

@@ -7,6 +7,7 @@ const VIEW_PRODUCTION: readonly Permission[] = [
   Permission.DashboardView,
   Permission.ProjectView,
   Permission.SpoolView,
+  Permission.PaintView,
 ];
 
 export const ROLE_PERMISSIONS: Readonly<Record<UserRole, readonly Permission[]>> = {
@@ -16,12 +17,16 @@ export const ROLE_PERMISSIONS: Readonly<Record<UserRole, readonly Permission[]>>
   ),
   [UserRole.StoreKeeper]: [
     ...VIEW_PRODUCTION,
+    Permission.PaintReceive,
+    Permission.PaintDispatch,
     Permission.MaterialView,
     Permission.MaterialReceive,
     Permission.MaterialIssue,
   ],
   [UserRole.Foreman]: [
     ...VIEW_PRODUCTION,
+    Permission.PaintReceive,
+    Permission.PaintRecord,
     Permission.SpoolCreate,
     Permission.SpoolEdit,
     Permission.SpoolAdvance,
@@ -34,6 +39,9 @@ export const ROLE_PERMISSIONS: Readonly<Record<UserRole, readonly Permission[]>>
   ],
   [UserRole.QcInspector]: [
     ...VIEW_PRODUCTION,
+    Permission.PaintReceive,
+    Permission.PaintRecord,
+    Permission.PaintSystemManage,
     Permission.SpoolAdvance,
     Permission.MaterialView,
     Permission.MaterialInspect,
@@ -48,6 +56,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<UserRole, readonly Permission[]>>
   ],
   [UserRole.Dispatch]: [
     ...VIEW_PRODUCTION,
+    Permission.PaintDispatch,
     Permission.SpoolAdvance,
     Permission.DispatchView,
     Permission.ShipmentManage,
@@ -70,6 +79,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<UserRole, readonly Permission[]>>
     Permission.DashboardView,
     Permission.ProjectView,
     Permission.SpoolView,
+    Permission.PaintView,
     Permission.DispatchView,
     Permission.ReportView,
   ],

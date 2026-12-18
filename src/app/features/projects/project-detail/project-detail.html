@@ -23,53 +23,69 @@
       }
     </app-page-header>
 
-    <div class="stat-grid">
-      <app-stat-card label="Spools" [value]="p.totalSpools" icon="conversion_path" tone="info" />
-      <app-stat-card
-        label="Dispatched"
-        [value]="p.dispatchedSpools"
-        icon="local_shipping"
-        tone="success"
-      />
-      <app-stat-card
-        label="On hold"
-        [value]="p.onHoldSpools"
-        icon="pause_circle"
-        [tone]="p.onHoldSpools ? 'danger' : 'neutral'"
-      />
-      <app-stat-card
-        label="Progress"
-        [value]="p.progressPercent + '%'"
-        icon="donut_large"
-        tone="warning"
-        [hint]="(p.totalWeightKg / 1000).toFixed(1) + ' t total'"
-      />
-    </div>
+    @if (fabrication) {
+      <div class="stat-grid">
+        <app-stat-card label="Spools" [value]="p.totalSpools" icon="conversion_path" tone="info" />
+        <app-stat-card
+          label="Dispatched"
+          [value]="p.dispatchedSpools"
+          icon="local_shipping"
+          tone="success"
+        />
+        <app-stat-card
+          label="On hold"
+          [value]="p.onHoldSpools"
+          icon="pause_circle"
+          [tone]="p.onHoldSpools ? 'danger' : 'neutral'"
+        />
+        <app-stat-card
+          label="Progress"
+          [value]="p.progressPercent + '%'"
+          icon="donut_large"
+          tone="warning"
+          [hint]="(p.totalWeightKg / 1000).toFixed(1) + ' t total'"
+        />
+      </div>
+    }
 
     <div class="card">
       <h2 class="section-title">Project details</h2>
       <app-fact-list [facts]="facts()" />
     </div>
 
-    <div>
-      <h2 class="section-title">{{ text.spools }}</h2>
-      <app-data-grid
-        stateKey="project-spools"
-        [csvFileName]="p.code + '-spools'"
-        rowIdField="id"
-        [columnDefs]="spoolColumns"
-        [rows]="store.spools()"
-        [total]="store.spoolTotal()"
-        [loading]="store.spoolsLoading()"
-        [pageIndex]="store.spoolQuery().page"
-        [pageSize]="store.spoolQuery().pageSize"
-        (rowClicked)="openSpool($event)"
-        (pageChanged)="store.setSpoolPage($event.pageIndex, $event.pageSize)"
-        (sortChanged)="store.setSpoolSort($event)"
-      >
-        <app-empty-state gridEmpty icon="conversion_path" [title]="text.noSpools" />
-      </app-data-grid>
-    </div>
+    @if (painting) {
+      <div class="card paint-link">
+        <div>
+          <h2 class="section-title">{{ text.paintItems }}</h2>
+          <p>{{ text.paintItemsHint }}</p>
+        </div>
+        <a mat-stroked-button [routerLink]="links.paintItems" [queryParams]="{ project: p.id }"
+          ><mat-icon>format_paint</mat-icon>{{ text.openPaintItems }}</a
+        >
+      </div>
+    }
+
+    @if (fabrication) {
+      <div>
+        <h2 class="section-title">{{ text.spools }}</h2>
+        <app-data-grid
+          stateKey="project-spools"
+          [csvFileName]="p.code + '-spools'"
+          rowIdField="id"
+          [columnDefs]="spoolColumns"
+          [rows]="store.spools()"
+          [total]="store.spoolTotal()"
+          [loading]="store.spoolsLoading()"
+          [pageIndex]="store.spoolQuery().page"
+          [pageSize]="store.spoolQuery().pageSize"
+          (rowClicked)="openSpool($event)"
+          (pageChanged)="store.setSpoolPage($event.pageIndex, $event.pageSize)"
+          (sortChanged)="store.setSpoolSort($event)"
+        >
+          <app-empty-state gridEmpty icon="conversion_path" [title]="text.noSpools" />
+        </app-data-grid>
+      </div>
+    }
   } @else {
     <mat-progress-bar mode="indeterminate" />
   }

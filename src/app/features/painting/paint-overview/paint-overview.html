@@ -1,0 +1,149 @@
+<div class="page">
+  <app-page-header [title]="text.overviewTitle" [subtitle]="text.overviewSubtitle">
+    @if (canReceive()) {
+      <a mat-stroked-button [routerLink]="links.paintReceive"
+        ><mat-icon>move_to_inbox</mat-icon>{{ text.receive }}</a
+      >
+    }
+    @if (canRecord()) {
+      <a mat-flat-button [routerLink]="links.paintRecord"
+        ><mat-icon>edit_note</mat-icon>{{ text.record }}</a
+      >
+    }
+  </app-page-header>
+
+  <mat-form-field class="project-filter" subscriptSizing="dynamic">
+    <mat-label>{{ text.project }}</mat-label>
+    <mat-select [formControl]="project">
+      <mat-option value="">{{ text.allProjects }}</mat-option>
+      @for (p of store.projects(); track p.id) {
+        <mat-option [value]="p.id">{{ p.code }} · {{ p.name }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  @if (store.loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (store.error(); as error) {
+    <div class="card"><app-error-state [message]="error.message" (retry)="store.load()" /></div>
+  } @else if (cards(); as c) {
+    <div class="stat-grid">
+      <app-stat-card
+        [label]="text.received"
+        [value]="c.received.value"
+        [hint]="c.received.hint"
+        icon="move_to_inbox"
+        tone="info"
+      />
+      <app-stat-card
+        [label]="text.inShop"
+        [value]="c.inShop.value"
+        [hint]="c.inShop.hint"
+        icon="format_paint"
+        tone="warning"
+      />
+      <app-stat-card
+        [label]="text.ready"
+        [value]="c.ready.value"
+        [hint]="c.ready.hint"
+        icon="package_2"
+        tone="success"
+      />
+      <app-stat-card
+        [label]="text.dispatched"
+        [value]="c.dispatched.value"
+        [hint]="c.dispatched.hint"
+        icon="local_shipping"
+        tone="success"
+      />
+      <app-stat-card
+        [label]="text.rework"
+        [value]="c.rework"
+        [hint]="text.reworkHint"
+        icon="build"
+        [tone]="c.reworkCount ? 'danger' : 'neutral'"
+      />
+    </div>
+
+    <section class="card">
+      <h2 class="section-title">{{ text.byStage }}</h2>
+      <p class="hint">{{ text.byStageHint }}</p>
+      <ol class="stages">
+        @for (s of stages(); track s.stage) {
+          <li>
+            <a
+              class="stage"
+              [class]="'tone-' + s.config.colorToken"
+              [routerLink]="links.paintItems"
+              [queryParams]="s.query"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">{{ s.config.icon }}</span>
+              <span class="label">{{ s.config.label }}</span>
+              <span class="count">{{ s.items }}</span>
+              <span class="meta">{{ s.hint }}</span>
+            </a>
+          </li>
+        }
+      </ol>
+    </section>
+
+    <div class="grid-2">
+      <section>
+        <h2 class="section-title">{{ text.byType }}</h2>
+        <app-data-grid
+          stateKey="paint-by-type"
+          csvFileName="paint-by-type"
+          rowIdField="id"
+          [columnDefs]="typeColumns"
+          [rows]="store.summary()?.byType ?? []"
+          [total]="store.summary()?.byType?.length ?? 0"
+          [paginated]="false"
+        >
+          <app-empty-state gridEmpty icon="category" [title]="text.noDeliveries" />
+        </app-data-grid>
+      </section>
+      <section>
+        <h2 class="section-title">{{ text.deliveries }}</h2>
+        <app-data-grid
+          stateKey="paint-deliveries"
+          csvFileName="paint-deliveries"
+          rowIdField="id"
+          [columnDefs]="deliveryColumns"
+          [rows]="store.summary()?.deliveries ?? []"
+          [total]="store.summary()?.deliveries?.length ?? 0"
+          [paginated]="false"
+          (rowClicked)="openDelivery($event)"
+        >
+          <app-empty-state gridEmpty icon="move_to_inbox" [title]="text.noDeliveries" />
+        </app-data-grid>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2 class="section-title">{{ text.activity }}</h2>
+      @if (activity().length) {
+        <ul class="activity">
+          @for (a of activity(); track a.id) {
+            <li>
+              <span class="step">
+                <span class="material-symbols-outlined" aria-hidden="true">{{ a.icon }}</span>
+                {{ a.label }}
+              </span>
+              @if (a.rejected; as rejected) {
+                <app-status-chip [config]="rejected" [compact]="true" />
+              }
+              <span class="marks"
+                ><strong>{{ a.count }}</strong> · {{ a.marks }}</span
+              >
+              <span class="meta">{{ a.inspector }} · {{ a.when }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <app-empty-state icon="history" [title]="text.noActivity" />
+      }
+    </section>
+  }
+</div>

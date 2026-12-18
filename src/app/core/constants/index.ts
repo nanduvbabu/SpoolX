@@ -8,3 +8,5 @@ export * from './route-paths.constants';
 export * from './status.constants';
 export * from './validation.constants';
 export * from './import.constants';
+export * from './paint.constants';
+export * from './departments.constants';

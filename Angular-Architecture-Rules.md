@@ -22,6 +22,23 @@ SpoolX is a spool tracking system for pipe fabrication shops. A spool moves from
 
 We are in **phase 1** until the user says otherwise. Do not install or reference Supabase or HTTP backends in phase 1.
 
+### Departments (user decision, 2026-12-19)
+
+The app is split into departments (`core/enums/department.enum.ts`): **Fabrication** (spools, materials, welding, quality, surface, dispatch, dashboard, reports) and **Painting** (`features/painting`). A QC inspector at a paint shop asked for the painting department on its own first; fabrication comes back later.
+
+- `ENABLED_DEPARTMENTS` in `core/constants/departments.constants.ts` is the only switch. Today it holds Painting only.
+- A switched-off department keeps its code, routes and tests. `departmentGuard` redirects its routes to the home page, `NAV_SECTIONS` drops its menu items, and `HOME_PATH` and `SEARCH_LINK` point at the first enabled department.
+- Shared pages (Projects, Admin) check `isDepartmentEnabled()` to hide figures that belong to a switched-off department.
+- Turning fabrication back on means adding it to `ENABLED_DEPARTMENTS`; nothing else changes.
+
+### Paint shop flow
+
+Items (spools, structures, boxes, supports, plates) arrive from fabricators on a delivery note, each with a paint system. Each item then goes through: blasting, primer, intermediate coat (only if its paint system has one), final coat, packing, dispatch. One record per item per attempt; a batch of items recorded together shares a batch id.
+
+- Blasting and coats are checked against the paint system (rules in `core/utils/rules/paint.rules.ts`): humidity at most 85%, steel at least 3 °C above the dew point, cleanliness grade and blast profile for blasting, average DFT within range and lowest reading at least 80% of the minimum for coats.
+- A failed check saves the step as Rejected: the item stays where it was and is marked for rework of that step. Packing and dispatch have no checks.
+- A batch of blasting or coating must share one paint system. The date cannot be in the future or before the item was received.
+
 ## 1. Stack
 
 | Concern | Choice | Notes |
@@ -127,7 +144,7 @@ src/
         spool-detail/
         spool-form/
           spool-form.ts
-          spool-form.html
+          spool-form.html 
           spool-form.scss
           spool.form.ts                # typed form builder
         components/                    # pieces used only by this feature
@@ -484,3 +501,5 @@ Work in this order. **Stop after each step**, summarize what changed, and wait f
 8. **Dispatch:** packing list and shipments.
 9. **Dashboard and reports**, including the bottleneck view.
 10. **Permissions pass:** apply role permissions and the definition of done across every screen.
+
+**Painting department (2026-12-19):** built as its own step after step 10, at the user's request: overview by project, items register with Excel import, receive delivery, record work with live QC checks, item detail with a step timeline, and paint systems. Fabrication is switched off in the menu until the user asks for it back.

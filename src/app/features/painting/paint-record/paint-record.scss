@@ -1,0 +1,51 @@
+.steps {
+  display: block;
+  margin-block-end: var(--space-4);
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: var(--space-2) var(--space-4);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.muted {
+  margin: 0 0 var(--space-3);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.system-choices {
+  display: grid;
+  gap: var(--space-2);
+
+  button {
+    justify-content: flex-start;
+    height: auto;
+    min-height: 48px;
+    padding-block: var(--space-2);
+    white-space: normal;
+    text-align: start;
+  }
+}
+
+.group-title {
+  margin: var(--space-4) 0 var(--space-3);
+  font: var(--mat-sys-title-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.alert {
+  margin-block-start: var(--space-3);
+}
+
+.reject {
+  --mat-button-filled-container-color: var(--status-danger-fg);
+  --mat-button-filled-label-text-color: var(--mat-sys-surface);
+}

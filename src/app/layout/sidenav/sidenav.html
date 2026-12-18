@@ -21,7 +21,7 @@
       @for (item of section.items; track item.path) {
         <a
           class="nav-item"
-          [routerLink]="['/', item.path]"
+          [routerLink]="'/' + item.path"
           routerLinkActive="active"
           #rla="routerLinkActive"
           [attr.aria-current]="rla.isActive ? 'page' : null"

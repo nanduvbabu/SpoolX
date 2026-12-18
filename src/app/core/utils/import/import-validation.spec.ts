@@ -2,15 +2,19 @@ import { describe, expect, it } from 'vitest';
 import {
   IMPORT_DEFAULTS,
   MATERIAL_IMPORT_FIELDS,
+  PAINT_IMPORT_FIELDS,
   SPOOL_IMPORT_FIELDS,
 } from '../../constants/import.constants';
 import { ImportRowStatus } from '../../enums/import.enum';
 import { MaterialGrade } from '../../enums/material-grade.enum';
 import { MaterialForm, MaterialUnit } from '../../enums/material.enums';
+import { PaintItemType } from '../../enums/paint.enums';
 import { ImportCell } from '../../models/import.model';
+import { PaintItemKey, PaintSystem } from '../../models/paint.model';
 import { Project } from '../../models/project.model';
 import { autoMap } from './import-cells';
 import { validateMaterialImport } from './material-import';
+import { validatePaintItemImport } from './paint-item-import';
 import { validateSpoolImport } from './spool-import';
 
 const HABSHAN = {
@@ -208,5 +212,76 @@ describe('validateMaterialImport', () => {
     ]);
     expect(results[0]?.status).toBe(ImportRowStatus.Ready);
     expect(results[1]?.problems).toContain('already exists');
+  });
+});
+
+const PAINT_HEADER = [
+  'Piece mark',
+  'Type',
+  'Description',
+  'Qty',
+  'Weight (kg)',
+  'Area m2',
+  'Paint system',
+  'Fabricator',
+  'DN No',
+];
+const PS01 = {
+  id: 'ps-01',
+  code: 'PS-01',
+  name: 'Carbon steel, atmospheric',
+  active: true,
+} as PaintSystem;
+
+function paintRows(rows: ImportCell[][], existingItems: PaintItemKey[] = []) {
+  return validatePaintItemImport(
+    {
+      rows,
+      firstRowNumber: 5,
+      mapping: autoMap(PAINT_HEADER, PAINT_IMPORT_FIELDS),
+      choice: HABSHAN.id,
+    },
+    { projects, systems: [PS01], existingItems, today: '2026-12-14T00:00:00.000Z' },
+  );
+}
+
+describe('validatePaintItemImport', () => {
+  const good: ImportCell[] = [
+    'ST-2401-007',
+    'Structural',
+    'Pipe rack beam',
+    3,
+    '1,250',
+    '35',
+    'ps01',
+    'Gulf Coast Structures',
+    'GCS-1187',
+  ];
+
+  it('reads a delivery list, using the chosen project and today when they are missing', () => {
+    const [row] = paintRows([good]);
+    expect(row?.status).toBe(ImportRowStatus.Ready);
+    expect(row?.value).toMatchObject({
+      projectId: HABSHAN.id,
+      type: PaintItemType.Structure,
+      quantity: 3,
+      weightKg: 1250,
+      paintSystemId: 'ps-01',
+      receivedOn: '2026-12-14T00:00:00.000Z',
+    });
+  });
+
+  it('flags unknown systems, duplicates and marks already registered', () => {
+    const results = paintRows(
+      [good, good, ['SP-1', 'Spool', '6" spool', 1, 200, '', 'PS-99', 'Fab', 'DN-1']],
+      [{ markNo: 'st-2401-007', projectId: HABSHAN.id }],
+    );
+    expect(results.map((r) => r.status)).toEqual([
+      ImportRowStatus.Error,
+      ImportRowStatus.Error,
+      ImportRowStatus.Error,
+    ]);
+    expect(results[1]?.problems).toContain('row 5');
+    expect(results[2]?.problems).toContain('Paint system');
   });
 });

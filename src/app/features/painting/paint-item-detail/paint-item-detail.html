@@ -1,0 +1,79 @@
+<div class="page">
+  @if (store.detailError(); as error) {
+    <div class="card">
+      <app-error-state
+        [title]="text.notFound"
+        [message]="error.message"
+        (retry)="store.loadDetail(id())"
+      />
+    </div>
+  } @else if (detail(); as d) {
+    <app-page-header
+      [title]="d.item.markNo"
+      [subtitle]="d.item.description"
+      [breadcrumbs]="breadcrumbs()"
+    >
+      @if (stage(); as config) {
+        <app-status-chip headerBadge [config]="config" />
+      }
+      @if (next(); as n) {
+        @if (n.canRecord) {
+          <a mat-flat-button [routerLink]="links.paintRecord" [queryParams]="n.query"
+            ><mat-icon>edit_note</mat-icon>{{ n.action }}</a
+          >
+        }
+      }
+    </app-page-header>
+
+    @if (store.detailLoading()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    <div class="stat-grid">
+      @if (next(); as n) {
+        <app-stat-card
+          [label]="text.nextStep"
+          [value]="n.label"
+          [icon]="n.icon"
+          [tone]="n.rework ? 'danger' : 'info'"
+        />
+      } @else {
+        <app-stat-card [label]="text.nextStep" [value]="text.done" icon="task_alt" tone="success" />
+      }
+      @if (size(); as s) {
+        <app-stat-card label="Quantity" [value]="s.pieces" icon="category" />
+        <app-stat-card label="Weight" [value]="s.weight" icon="scale" />
+        @if (s.area) {
+          <app-stat-card label="Paint area" [value]="s.area" icon="square_foot" />
+        }
+      }
+    </div>
+
+    <div class="layout">
+      <section class="card">
+        <h2 class="section-title">{{ text.detailSteps }}</h2>
+        <app-paint-step-timeline
+          [system]="d.system"
+          [stage]="d.item.stage"
+          [reworkStep]="d.item.reworkStep"
+          [records]="d.records"
+        />
+      </section>
+      <div class="side">
+        <section class="card">
+          <h2 class="section-title">{{ text.detailFacts }}</h2>
+          <app-fact-list [facts]="facts()" />
+        </section>
+        <section class="card">
+          <h2 class="section-title">
+            {{ text.detailSystem }} · {{ d.system.code }}
+            <span class="system-name">{{ d.system.name }}</span>
+          </h2>
+          <app-fact-list [facts]="systemFacts()" />
+        </section>
+      </div>
+    </div>
+  } @else {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</div>

@@ -20,6 +20,13 @@ export enum Permission {
   NcrManage = 'NCR_MANAGE',
   SurfaceView = 'SURFACE_VIEW',
   SurfaceUpdate = 'SURFACE_UPDATE',
+  PaintView = 'PAINT_VIEW',
+  /** Register items delivered by a fabricator. */
+  PaintReceive = 'PAINT_RECEIVE',
+  /** Record blasting, coats and packing, with the QC readings. */
+  PaintRecord = 'PAINT_RECORD',
+  PaintDispatch = 'PAINT_DISPATCH',
+  PaintSystemManage = 'PAINT_SYSTEM_MANAGE',
   DispatchView = 'DISPATCH_VIEW',
   ShipmentManage = 'SHIPMENT_MANAGE',
   ReportView = 'REPORT_VIEW',

@@ -14,12 +14,13 @@ import { Router, RouterLink } from '@angular/router';
 import { ColDef } from 'ag-grid-community';
 import {
   APP_LINKS,
+  isDepartmentEnabled,
   MATERIAL_GRADE_LABELS,
   MESSAGES,
   PROJECT_STATUS_CONFIG,
   SPOOL_STATUS_CONFIG,
 } from '@core/constants';
-import { Permission } from '@core/enums';
+import { Department, Permission } from '@core/enums';
 import { Breadcrumb, Spool } from '@core/models';
 import { PermissionService } from '@core/services/permission.service';
 import { formatDate } from '@core/utils/date.utils';
@@ -56,6 +57,7 @@ import { ProjectsStore } from '../projects.store';
     ErrorState,
   ],
   templateUrl: './project-detail.html',
+  styleUrl: './project-detail.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectDetail {
@@ -67,6 +69,8 @@ export class ProjectDetail {
 
   protected readonly text = MESSAGES.projects;
   protected readonly links = APP_LINKS;
+  protected readonly fabrication = isDepartmentEnabled(Department.Fabrication);
+  protected readonly painting = isDepartmentEnabled(Department.Painting);
   protected readonly project = this.store.selected;
   protected readonly canEdit = computed(() => this.permissions.can(Permission.ProjectManage));
   protected readonly statusConfig = computed(() => {

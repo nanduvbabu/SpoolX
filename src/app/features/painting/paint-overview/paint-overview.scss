@@ -1,0 +1,134 @@
+.project-filter {
+  width: min(100%, 420px);
+}
+
+.hint {
+  margin: calc(var(--space-3) * -1) 0 var(--space-4);
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
+  gap: var(--space-6) var(--space-4);
+}
+
+// The shop flow, left to right: one tile per stage.
+.stages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+  }
+}
+
+.stage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-block-start-width: 4px;
+  border-radius: var(--radius-md);
+  color: inherit;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--mat-sys-surface-container);
+  }
+
+  .material-symbols-outlined {
+    font-size: 20px;
+  }
+
+  .label {
+    font: var(--mat-sys-label-large);
+  }
+
+  .count {
+    font: var(--mat-sys-headline-small);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meta {
+    font: var(--mat-sys-body-small);
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  &.tone-neutral {
+    border-block-start-color: var(--status-neutral-fg);
+  }
+
+  &.tone-info {
+    border-block-start-color: var(--status-info-fg);
+  }
+
+  &.tone-success {
+    border-block-start-color: var(--status-success-fg);
+  }
+
+  &.tone-neutral .material-symbols-outlined {
+    color: var(--status-neutral-fg);
+  }
+
+  &.tone-info .material-symbols-outlined {
+    color: var(--status-info-fg);
+  }
+
+  &.tone-success .material-symbols-outlined {
+    color: var(--status-success-fg);
+  }
+}
+
+.activity {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    padding-block: var(--space-3);
+    border-block-end: 1px solid var(--mat-sys-outline-variant);
+
+    &:last-child {
+      border-block-end: 0;
+    }
+  }
+
+  .step {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 170px;
+    font: var(--mat-sys-label-large);
+
+    .material-symbols-outlined {
+      font-size: 20px;
+      color: var(--mat-sys-on-surface-variant);
+    }
+  }
+
+  .marks {
+    flex: 1 1 260px;
+    min-width: 0;
+  }
+
+  .meta {
+    font: var(--mat-sys-body-small);
+    color: var(--mat-sys-on-surface-variant);
+  }
+}

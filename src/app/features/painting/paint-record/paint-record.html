@@ -1,0 +1,130 @@
+<div class="page">
+  <app-page-header [title]="text.recordTitle" [subtitle]="text.recordHint" />
+
+  @if (!allowedSteps().length) {
+    <div class="alert info" role="status">
+      <mat-icon>info</mat-icon><span>{{ text.noStepAllowed }}</span>
+    </div>
+  } @else {
+    <section class="card form-section">
+      <header>
+        <h2>{{ text.stepSection }}</h2>
+      </header>
+      <mat-chip-listbox
+        class="steps"
+        [formControl]="stepControl"
+        [hideSingleSelectionIndicator]="true"
+        [attr.aria-label]="text.stepSection"
+      >
+        @for (s of allowedSteps(); track s) {
+          <mat-chip-option [value]="s">
+            <mat-icon matChipAvatar>{{ stepConfig[s].icon }}</mat-icon>
+            {{ stepConfig[s].label }}
+          </mat-chip-option>
+        }
+      </mat-chip-listbox>
+      <div class="filters" [formGroup]="filters">
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ text.project }}</mat-label>
+          <mat-select formControlName="projectId">
+            <mat-option value="">{{ text.allProjects }}</mat-option>
+            @for (p of store.projects(); track p.id) {
+              <mat-option [value]="p.id">{{ p.code }} · {{ p.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>Paint system</mat-label>
+          <mat-select formControlName="paintSystemId">
+            <mat-option value="">{{
+              store.needsSystem() ? text.chooseSystemOption : text.allSystems
+            }}</mat-option>
+            @for (o of store.systemOptions(); track o.id) {
+              <mat-option [value]="o.id">{{ o.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </section>
+
+    <form class="layout" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <section class="card form-section">
+        <header>
+          <h2>{{ text.itemsSection }}</h2>
+        </header>
+        @if (store.loading()) {
+          <mat-progress-bar mode="indeterminate" />
+        }
+        @if (store.error(); as error) {
+          <app-error-state [message]="error.message" (retry)="store.loadWaiting()" />
+        } @else if (store.needsSystem() && !store.systemId()) {
+          <p class="muted">{{ text.chooseSystem }}</p>
+          <div class="system-choices">
+            @for (o of store.systemOptions(); track o.id) {
+              @if (o.count) {
+                <button mat-stroked-button type="button" (click)="chooseSystem(o.id)">
+                  {{ o.label }}
+                </button>
+              }
+            }
+          </div>
+        } @else if (!store.visibleItems().length) {
+          @if (!store.loading()) {
+            <app-empty-state
+              icon="done_all"
+              [title]="text.noneWaiting"
+              [message]="text.noneWaitingHint"
+            />
+          }
+        } @else {
+          <app-paint-item-picker [items]="store.visibleItems()" [control]="form.controls.itemIds" />
+        }
+      </section>
+
+      <section class="card form-section">
+        <header>
+          <h2>{{ text.readingsSection }}</h2>
+        </header>
+        @if (store.step(); as step) {
+          <app-paint-reading-fields
+            [form]="form"
+            [step]="step"
+            [coat]="store.coat()"
+            [dewPoint]="dewPoint()"
+            [today]="today"
+          />
+          @if (store.needsSystem()) {
+            <h3 class="group-title">{{ text.checks }}</h3>
+            @if (checks().length) {
+              <app-paint-check-list [checks]="checks()" />
+            } @else {
+              <p class="muted">{{ text.checksEmpty }}</p>
+            }
+          }
+        }
+        @if (failed()) {
+          <div class="alert warning" role="status">
+            <mat-icon>warning</mat-icon><span>{{ text.rejectedNote }}</span>
+          </div>
+        }
+        @if (rule(); as r) {
+          @if (!r.allowed) {
+            <div class="alert warning" role="status">
+              <mat-icon>block</mat-icon><span>{{ r.reason }}</span>
+            </div>
+          }
+        }
+        @if (errorMessage(); as message) {
+          <div class="alert" role="alert">
+            <mat-icon>error</mat-icon><span>{{ message }}</span>
+          </div>
+        }
+        <div class="form-actions">
+          <button mat-flat-button type="submit" [class.reject]="failed()" [disabled]="!canSave()">
+            <mat-icon>{{ failed() ? 'report' : 'check' }}</mat-icon>{{ saveLabel() }}
+          </button>
+        </div>
+      </section>
+    </form>
+  }
+</div>

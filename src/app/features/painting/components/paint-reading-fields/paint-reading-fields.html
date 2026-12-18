@@ -1,0 +1,128 @@
+<div class="fields" [formGroup]="form()">
+  <mat-form-field>
+    <mat-label>Date</mat-label>
+    <input matInput formControlName="doneOn" [matDatepicker]="picker" [max]="today()" />
+    <mat-datepicker-toggle matIconSuffix [for]="picker" />
+    <mat-datepicker #picker />
+    <mat-error>{{ form().controls.doneOn.errors | fieldError: 'Date' }}</mat-error>
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>{{ checked() ? 'Inspector' : 'Done by' }}</mat-label>
+    <input matInput formControlName="inspector" autocomplete="name" />
+    <mat-error>{{ form().controls.inspector.errors | fieldError: 'Name' }}</mat-error>
+  </mat-form-field>
+</div>
+
+@if (checked()) {
+  <h3 class="group-title">{{ text.conditions }}</h3>
+  <div class="fields" [formGroup]="form()">
+    <mat-form-field>
+      <mat-label>Air temperature</mat-label>
+      <input matInput type="number" inputmode="decimal" formControlName="airTempC" />
+      <span matTextSuffix>°C</span>
+      <mat-error>{{ form().controls.airTempC.errors | fieldError: 'Air temperature' }}</mat-error>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Relative humidity</mat-label>
+      <input matInput type="number" inputmode="decimal" formControlName="relativeHumidity" />
+      <span matTextSuffix>%</span>
+      <mat-error>{{ form().controls.relativeHumidity.errors | fieldError: 'Humidity' }}</mat-error>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Steel temperature</mat-label>
+      <input matInput type="number" inputmode="decimal" formControlName="steelTempC" />
+      <span matTextSuffix>°C</span>
+      @if (dewPoint(); as dew) {
+        <mat-hint>{{ dew }}</mat-hint>
+      }
+      <mat-error>{{
+        form().controls.steelTempC.errors | fieldError: 'Steel temperature'
+      }}</mat-error>
+    </mat-form-field>
+  </div>
+}
+
+@if (coatHint(); as spec) {
+  <p class="spec">
+    <span class="material-symbols-outlined" aria-hidden="true">format_paint</span>{{ spec }}
+  </p>
+}
+<div class="fields" [formGroup]="form()">
+  @switch (kind()) {
+    @case ('blast') {
+      <mat-form-field>
+        <mat-label>Cleanliness</mat-label>
+        <mat-select formControlName="surfacePrep">
+          @for (p of preps; track p) {
+            <mat-option [value]="p">{{ prepLabels[p] }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ form().controls.surfacePrep.errors | fieldError: 'Cleanliness' }}</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Blast profile</mat-label>
+        <input matInput type="number" inputmode="numeric" formControlName="profileMicrons" />
+        <span matTextSuffix>µm</span>
+        <mat-error>{{ form().controls.profileMicrons.errors | fieldError: 'Profile' }}</mat-error>
+      </mat-form-field>
+    }
+    @case ('coat') {
+      <mat-form-field>
+        <mat-label>Paint batch no.</mat-label>
+        <input matInput formControlName="batchNo" autocomplete="off" />
+        <mat-error>{{ form().controls.batchNo.errors | fieldError: 'Batch no.' }}</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Average DFT</mat-label>
+        <input matInput type="number" inputmode="numeric" formControlName="dftAvgMicrons" />
+        <span matTextSuffix>µm</span>
+        <mat-error>{{
+          form().controls.dftAvgMicrons.errors | fieldError: 'Average DFT'
+        }}</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Lowest reading</mat-label>
+        <input matInput type="number" inputmode="numeric" formControlName="dftLowestMicrons" />
+        <span matTextSuffix>µm</span>
+        <mat-error>{{
+          form().controls.dftLowestMicrons.errors | fieldError: 'Lowest reading'
+        }}</mat-error>
+      </mat-form-field>
+    }
+    @case ('pack') {
+      <mat-form-field>
+        <mat-label>Packing</mat-label>
+        <mat-select formControlName="packing">
+          @for (p of packings; track p) {
+            <mat-option [value]="p">{{ packingLabels[p] }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ form().controls.packing.errors | fieldError: 'Packing' }}</mat-error>
+      </mat-form-field>
+    }
+    @case ('dispatch') {
+      <mat-form-field>
+        <mat-label>Dispatch note no.</mat-label>
+        <input matInput formControlName="dispatchNoteNo" autocomplete="off" />
+        <mat-error>{{
+          form().controls.dispatchNoteNo.errors | fieldError: 'Dispatch note no.'
+        }}</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Vehicle no.</mat-label>
+        <input matInput formControlName="vehicleNo" autocomplete="off" />
+        <mat-error>{{ form().controls.vehicleNo.errors | fieldError: 'Vehicle no.' }}</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Destination</mat-label>
+        <input matInput formControlName="destination" />
+        <mat-error>{{ form().controls.destination.errors | fieldError: 'Destination' }}</mat-error>
+      </mat-form-field>
+    }
+  }
+  <mat-form-field class="remarks">
+    <mat-label>Remarks</mat-label>
+    <input matInput formControlName="remarks" />
+    <mat-error>{{ form().controls.remarks.errors | fieldError: 'Remarks' }}</mat-error>
+  </mat-form-field>
+</div>

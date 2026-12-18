@@ -1,6 +1,7 @@
 import { ImportRowStatus } from '../enums/import.enum';
 import { MaterialGrade } from '../enums/material-grade.enum';
 import { MaterialForm, MaterialUnit } from '../enums/material.enums';
+import { PaintItemType } from '../enums/paint.enums';
 import { StatusConfig } from '../models/common.model';
 import { ImportField } from '../models/import.model';
 import { FABRICATION_BAYS, MATERIAL_LOCATIONS } from './material.constants';
@@ -18,6 +19,7 @@ export const IMPORT_FILE_TYPES = '.xlsx,.csv';
 export const IMPORT_TEMPLATE_FILES = {
   spools: 'spoolx-spool-list-template',
   materials: 'spoolx-material-receiving-template',
+  paintItems: 'spoolx-paint-delivery-template',
 } as const;
 
 export const IMPORT_DEFAULTS = {
@@ -45,9 +47,11 @@ export const IMPORT_ROW_STATUS_CONFIG: Readonly<Record<ImportRowStatus, StatusCo
 
 export type SpoolImportKey = keyof typeof MESSAGES.import.spoolFields;
 export type MaterialImportKey = keyof typeof MESSAGES.import.materialFields;
+export type PaintImportKey = keyof typeof MESSAGES.import.paintFields;
 
 const S = MESSAGES.import.spoolFields;
 const M = MESSAGES.import.materialFields;
+const PF = MESSAGES.import.paintFields;
 const D = MESSAGES.import.defaults;
 
 const PROJECT_ALIASES = ['project', 'project code', 'project no', 'job', 'job no'];
@@ -270,4 +274,109 @@ export const MATERIAL_FORM_ALIASES: Readonly<Record<MaterialForm, readonly strin
 export const MATERIAL_UNIT_ALIASES: Readonly<Record<MaterialUnit, readonly string[]>> = {
   [MaterialUnit.Metre]: ['m', 'mtr', 'mtrs', 'metre', 'metres', 'meter', 'meters', 'lm'],
   [MaterialUnit.Piece]: ['pcs', 'pc', 'piece', 'pieces', 'nos', 'no', 'ea', 'each'],
+};
+
+/** A fabricator's delivery list or packing list, in template order. */
+export const PAINT_IMPORT_FIELDS: readonly ImportField<PaintImportKey>[] = [
+  {
+    key: 'markNo',
+    label: PF.markNo,
+    required: true,
+    example: 'SP-1042-01',
+    aliases: [
+      'mark',
+      'mark no',
+      'piece mark',
+      'item no',
+      'item',
+      'tag',
+      'tag no',
+      'spool no',
+      'spool',
+      'assembly mark',
+      'part no',
+    ],
+  },
+  {
+    key: 'project',
+    label: PF.project,
+    required: false,
+    example: 'P-2401',
+    aliases: PROJECT_ALIASES,
+  },
+  {
+    key: 'type',
+    label: PF.type,
+    required: true,
+    example: 'Spool',
+    aliases: ['type', 'item type', 'category', 'kind'],
+  },
+  {
+    key: 'description',
+    label: PF.description,
+    required: true,
+    example: '6" spool, line 6"-P-1042-A1A',
+    aliases: ['description', 'desc', 'item description', 'details', 'name'],
+  },
+  {
+    key: 'quantity',
+    label: PF.quantity,
+    required: false,
+    example: '1',
+    defaultText: D.quantity,
+    aliases: ['qty', 'quantity', 'pcs', 'nos', 'no of pcs', 'pieces'],
+  },
+  {
+    key: 'weightKg',
+    label: PF.weightKg,
+    required: true,
+    example: '412',
+    aliases: ['weight', 'weight kg', 'wt', 'wt kg', 'total weight', 'kg', 'mass'],
+  },
+  {
+    key: 'areaM2',
+    label: PF.areaM2,
+    required: false,
+    example: '6.8',
+    aliases: ['area', 'area m2', 'surface area', 'paint area', 'm2', 'sqm'],
+  },
+  {
+    key: 'paintSystem',
+    label: PF.paintSystem,
+    required: true,
+    example: 'PS-01',
+    aliases: ['paint system', 'system', 'coating system', 'paint spec', 'coating spec', 'ps'],
+  },
+  {
+    key: 'receivedFrom',
+    label: PF.receivedFrom,
+    required: true,
+    example: 'Al Mafraq Steel Fabrication',
+    aliases: ['received from', 'fabricator', 'from', 'supplier', 'vendor', 'subcontractor'],
+  },
+  {
+    key: 'deliveryNoteNo',
+    label: PF.deliveryNoteNo,
+    required: true,
+    example: 'DN-3381',
+    aliases: ['delivery note', 'dn', 'dn no', 'delivery note no', 'do no', 'delivery no'],
+  },
+  {
+    key: 'receivedOn',
+    label: PF.receivedOn,
+    required: false,
+    example: '14/12/2026',
+    defaultText: D.receivedOn,
+    aliases: ['received on', 'received', 'date', 'receiving date', 'delivery date'],
+  },
+  { key: 'remarks', label: PF.remarks, required: false, example: '', aliases: REMARKS_ALIASES },
+];
+
+export const PAINT_ITEM_TYPE_ALIASES: Readonly<Record<PaintItemType, readonly string[]>> = {
+  [PaintItemType.Spool]: ['Spool', 'Spools', 'Pipe spool', 'Piping'],
+  [PaintItemType.Structure]: ['Structure', 'Structural', 'Steel structure', 'Str', 'Platform'],
+  [PaintItemType.Box]: ['Box', 'Boxes', 'Junction box', 'Box section', 'Enclosure'],
+  [PaintItemType.Support]: ['Support', 'Pipe support', 'Supports', 'Shoe', 'Clamp'],
+  [PaintItemType.Plate]: ['Plate', 'Plates', 'Sheet'],
+  [PaintItemType.Other]: ['Other', 'Misc', 'Miscellaneous'],
 };

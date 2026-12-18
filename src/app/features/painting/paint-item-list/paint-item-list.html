@@ -1,0 +1,88 @@
+<div class="page">
+  <app-page-header [title]="text.itemsTitle" [subtitle]="text.itemsSubtitle">
+    @if (canReceive()) {
+      <button mat-stroked-button type="button" [disabled]="openingImport()" (click)="openImport()">
+        <mat-icon>upload_file</mat-icon>{{ importText.button }}
+      </button>
+      <a mat-stroked-button [routerLink]="links.paintReceive"
+        ><mat-icon>move_to_inbox</mat-icon>{{ text.receive }}</a
+      >
+    }
+    @if (canRecord()) {
+      <a mat-flat-button [routerLink]="links.paintRecord"
+        ><mat-icon>edit_note</mat-icon>{{ text.record }}</a
+      >
+    }
+  </app-page-header>
+
+  @if (store.listError(); as error) {
+    <div class="card"><app-error-state [message]="error.message" (retry)="store.load()" /></div>
+  } @else {
+    <app-data-grid
+      stateKey="paint-items"
+      csvFileName="paint-items"
+      rowIdField="id"
+      [columnDefs]="columns"
+      [rows]="store.items()"
+      [total]="store.total()"
+      [loading]="store.listLoading()"
+      [pageIndex]="store.listQuery().page"
+      [pageSize]="store.listQuery().pageSize"
+      (rowClicked)="open($event)"
+      (pageChanged)="store.setPage($event.pageIndex, $event.pageSize)"
+      (sortChanged)="store.setSort($event)"
+    >
+      <div gridToolbar class="grid-filters" [formGroup]="filters">
+        <mat-form-field class="grow" subscriptSizing="dynamic">
+          <mat-icon matPrefix>search</mat-icon>
+          <mat-label>{{ text.searchPlaceholder }}</mat-label>
+          <input matInput type="search" formControlName="search" autocomplete="off" />
+        </mat-form-field>
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ text.project }}</mat-label>
+          <mat-select formControlName="projectId">
+            <mat-option value="">{{ text.allProjects }}</mat-option>
+            @for (p of store.projects(); track p.id) {
+              <mat-option [value]="p.id">{{ p.code }} · {{ p.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>Stage</mat-label>
+          <mat-select formControlName="stage">
+            <mat-option value="">{{ text.allStages }}</mat-option>
+            @for (s of stages; track s) {
+              <mat-option [value]="s">{{ stageConfig[s].label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>Type</mat-label>
+          <mat-select formControlName="type">
+            <mat-option value="">{{ text.allTypes }}</mat-option>
+            @for (t of types; track t) {
+              <mat-option [value]="t">{{ typeLabels[t] }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>Paint system</mat-label>
+          <mat-select formControlName="paintSystemId">
+            <mat-option value="">{{ text.allSystems }}</mat-option>
+            @for (s of store.systems(); track s.id) {
+              <mat-option [value]="s.id">{{ s.code }} · {{ s.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <app-empty-state
+        gridEmpty
+        icon="category"
+        [title]="text.emptyTitle"
+        [message]="text.emptyMessage"
+      >
+        <button mat-stroked-button type="button" (click)="clear()">{{ text.clearFilters }}</button>
+      </app-empty-state>
+    </app-data-grid>
+  }
+</div>

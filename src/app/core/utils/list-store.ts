@@ -61,6 +61,11 @@ export abstract class ListStore<T, F> {
     this.patch({ filters: { ...this.queryState().filters, ...filters }, page: 0 });
   }
 
+  /** Sets search and filters in one load, for example from the page's query parameters. */
+  setSearchAndFilters(search: string, filters: Partial<F>): void {
+    this.patch({ search, filters: { ...this.queryState().filters, ...filters }, page: 0 });
+  }
+
   setPage(page: number, pageSize: number): void {
     this.patch({ page, pageSize });
   }

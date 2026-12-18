@@ -15,12 +15,18 @@ import {
   MOCK_WELDERS,
   MOCK_WPS,
 } from '../../mock-data/operations.mock';
+import {
+  MOCK_PAINT_ITEMS,
+  MOCK_PAINT_RECORDS,
+  MOCK_PAINT_SYSTEMS,
+} from '../../mock-data/paint.mock';
 import { MOCK_ORG_ID } from '../../mock-data/seed-random';
 import { MOCK_SPOOL_HISTORY, MOCK_SPOOLS, MOCK_WELD_JOINTS } from '../../mock-data/spools.mock';
 import { MOCK_USERS } from '../../mock-data/users.mock';
 import { OrganizationSettings, UserAccount } from '../../models/admin.model';
 import { AppError, AppErrorCode, RuleResult } from '../../models/common.model';
 import { HeatNumber, MaterialIssue } from '../../models/material.model';
+import { PaintItem, PaintStepRecord, PaintSystem } from '../../models/paint.model';
 import { Project } from '../../models/project.model';
 import { Ncr, NdtRecord } from '../../models/quality.model';
 import { Shipment } from '../../models/shipment.model';
@@ -71,6 +77,9 @@ export class MockDb {
   ncrs: Ncr[] = [...MOCK_NCRS];
   surface: SurfaceRecord[] = [...MOCK_SURFACE];
   shipments: Shipment[] = [...MOCK_SHIPMENTS];
+  paintSystems: PaintSystem[] = [...MOCK_PAINT_SYSTEMS];
+  paintItems: PaintItem[] = [...MOCK_PAINT_ITEMS];
+  paintRecords: PaintStepRecord[] = [...MOCK_PAINT_RECORDS];
   users: UserAccount[] = MOCK_USERS.map((u, i) => ({
     id: u.id,
     fullName: u.fullName,

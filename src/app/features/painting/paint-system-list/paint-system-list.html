@@ -1,0 +1,27 @@
+<div class="page">
+  <app-page-header [title]="text.systemsTitle" [subtitle]="text.systemsSubtitle">
+    @if (canManage()) {
+      <button mat-flat-button type="button" (click)="open()">
+        <mat-icon>add</mat-icon>{{ text.addSystem }}
+      </button>
+    }
+  </app-page-header>
+
+  @if (store.error(); as error) {
+    <div class="card"><app-error-state [message]="error.message" (retry)="store.load()" /></div>
+  } @else {
+    <app-data-grid
+      stateKey="paint-systems"
+      csvFileName="paint-systems"
+      rowIdField="id"
+      [columnDefs]="columns"
+      [rows]="store.systems()"
+      [total]="store.systems().length"
+      [loading]="store.loading()"
+      [paginated]="false"
+      (rowClicked)="open($event)"
+    >
+      <app-empty-state gridEmpty icon="format_paint" [title]="text.noSystems" />
+    </app-data-grid>
+  }
+</div>

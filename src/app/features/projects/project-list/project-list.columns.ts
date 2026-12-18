@@ -1,5 +1,6 @@
 import { ColDef } from 'ag-grid-community';
-import { PROJECT_STATUS_CONFIG } from '@core/constants';
+import { isDepartmentEnabled, PROJECT_STATUS_CONFIG } from '@core/constants';
+import { Department } from '@core/enums';
 import {
   dateColumn,
   keyColumn,
@@ -11,7 +12,9 @@ import {
 import { ProjectRow } from '../projects.store';
 
 export function buildProjectColumns(): ColDef<ProjectRow>[] {
-  return [
+  // Spool counts and progress come from fabrication, so they show only when it is on.
+  const fabrication = isDepartmentEnabled(Department.Fabrication);
+  const columns: ColDef<ProjectRow>[] = [
     keyColumn<ProjectRow>('code', 'Code', { width: 110 }),
     textColumn<ProjectRow>('name', 'Project', { width: 330 }),
     textColumn<ProjectRow>('client', 'Client', { width: 150 }),
@@ -27,4 +30,12 @@ export function buildProjectColumns(): ColDef<ProjectRow>[] {
     dateColumn<ProjectRow>('dueDate', 'Due'),
     textColumn<ProjectRow>('poNumber', 'PO no.', { width: 140, hide: true }),
   ];
+  const spoolFields: readonly (keyof ProjectRow)[] = [
+    'totalSpools',
+    'totalWeightKg',
+    'progressPercent',
+  ];
+  return fabrication
+    ? columns
+    : columns.filter((c) => !spoolFields.some((field) => field === c.field));
 }

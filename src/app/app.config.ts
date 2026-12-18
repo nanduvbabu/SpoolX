@@ -19,6 +19,8 @@ import { MaterialRepository } from '@core/repositories/material.repository';
 import { MockAuthRepository } from '@core/repositories/mock/mock-auth.repository';
 import { MockInsightRepository } from '@core/repositories/mock/mock-insight.repository';
 import { MockMaterialRepository } from '@core/repositories/mock/mock-material.repository';
+import { MockPaintItemRepository } from '@core/repositories/mock/mock-paint-item.repository';
+import { MockPaintSystemRepository } from '@core/repositories/mock/mock-paint-system.repository';
 import { MockProjectRepository } from '@core/repositories/mock/mock-project.repository';
 import { MockQualityRepository } from '@core/repositories/mock/mock-quality.repository';
 import { MockShipmentRepository } from '@core/repositories/mock/mock-shipment.repository';
@@ -27,6 +29,8 @@ import { MockSurfaceRepository } from '@core/repositories/mock/mock-surface.repo
 import { MockUserRepository } from '@core/repositories/mock/mock-user.repository';
 import { MockWeldJointRepository } from '@core/repositories/mock/mock-weld-joint.repository';
 import { MockWelderRepository } from '@core/repositories/mock/mock-welder.repository';
+import { PaintItemRepository } from '@core/repositories/paint-item.repository';
+import { PaintSystemRepository } from '@core/repositories/paint-system.repository';
 import { ProjectRepository } from '@core/repositories/project.repository';
 import { QualityRepository } from '@core/repositories/quality.repository';
 import { ShipmentRepository } from '@core/repositories/shipment.repository';
@@ -65,6 +69,8 @@ export const appConfig: ApplicationConfig = {
     { provide: QualityRepository, useClass: MockQualityRepository },
     { provide: SurfaceRepository, useClass: MockSurfaceRepository },
     { provide: ShipmentRepository, useClass: MockShipmentRepository },
+    { provide: PaintItemRepository, useClass: MockPaintItemRepository },
+    { provide: PaintSystemRepository, useClass: MockPaintSystemRepository },
     { provide: InsightRepository, useClass: MockInsightRepository },
     { provide: UserRepository, useClass: MockUserRepository },
   ],

@@ -1,0 +1,172 @@
+<div class="page">
+  <app-page-header
+    [title]="text.receiveTitle"
+    [subtitle]="text.receiveHint"
+    [breadcrumbs]="breadcrumbs"
+  />
+  @if (errorMessage(); as message) {
+    <div class="alert" role="alert">
+      <mat-icon>error</mat-icon><span>{{ message }}</span>
+    </div>
+  }
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="page">
+    <section class="card form-section">
+      <header>
+        <h2>{{ text.deliverySection }}</h2>
+      </header>
+      <div class="form-fields">
+        <mat-form-field>
+          <mat-label>{{ text.project }}</mat-label>
+          <mat-select formControlName="projectId">
+            @for (project of store.projects(); track project.id) {
+              <mat-option [value]="project.id">{{ project.code }} · {{ project.name }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ form.controls.projectId.errors | fieldError: text.project }}</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Received from</mat-label>
+          <input
+            matInput
+            formControlName="receivedFrom"
+            [matAutocomplete]="fabricatorList"
+            autocomplete="off"
+          />
+          <mat-autocomplete #fabricatorList="matAutocomplete">
+            @for (f of fabricators(); track f) {
+              <mat-option [value]="f">{{ f }}</mat-option>
+            }
+          </mat-autocomplete>
+          <mat-error>{{
+            form.controls.receivedFrom.errors | fieldError: 'Received from'
+          }}</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Delivery note no.</mat-label>
+          <input matInput formControlName="deliveryNoteNo" autocomplete="off" />
+          <mat-error>{{
+            form.controls.deliveryNoteNo.errors | fieldError: 'Delivery note no.'
+          }}</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Received on</mat-label>
+          <input matInput formControlName="receivedOn" [matDatepicker]="received" [max]="today" />
+          <mat-datepicker-toggle matIconSuffix [for]="received" />
+          <mat-datepicker #received />
+          <mat-error>{{ form.controls.receivedOn.errors | fieldError: 'Received on' }}</mat-error>
+        </mat-form-field>
+        <mat-form-field class="span-all">
+          <mat-label>Remarks</mat-label>
+          <input matInput formControlName="remarks" />
+          <mat-error>{{ form.controls.remarks.errors | fieldError: 'Remarks' }}</mat-error>
+        </mat-form-field>
+      </div>
+    </section>
+
+    <section class="card form-section">
+      <header class="lines-header">
+        <div>
+          <h2>{{ text.linesSection }}</h2>
+          <p>{{ text.linesHint }}</p>
+        </div>
+        <span class="summary" aria-live="polite">{{ summary() }}</span>
+      </header>
+      <ol class="lines" formArrayName="lines">
+        @for (line of lines.controls; track line; let i = $index) {
+          <li class="line" [formGroupName]="i">
+            <span class="line-no" aria-hidden="true">{{ i + 1 }}</span>
+            <mat-form-field subscriptSizing="dynamic">
+              <mat-label>Mark no.</mat-label>
+              <input matInput formControlName="markNo" autocomplete="off" />
+              <mat-error>{{
+                line.controls.markNo.errors | fieldError: 'Mark no.' : 'SP-2401-012'
+              }}</mat-error>
+            </mat-form-field>
+            <mat-form-field subscriptSizing="dynamic">
+              <mat-label>Type</mat-label>
+              <mat-select formControlName="type">
+                @for (t of types; track t) {
+                  <mat-option [value]="t">{{ typeLabels[t] }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field class="description" subscriptSizing="dynamic">
+              <mat-label>Description</mat-label>
+              <input matInput formControlName="description" />
+              <mat-error>{{
+                line.controls.description.errors | fieldError: 'Description'
+              }}</mat-error>
+            </mat-form-field>
+            <mat-form-field subscriptSizing="dynamic">
+              <mat-label>Qty</mat-label>
+              <input matInput type="number" formControlName="quantity" min="1" />
+              <mat-error>{{ line.controls.quantity.errors | fieldError: 'Qty' }}</mat-error>
+            </mat-form-field>
+            <mat-form-field subscriptSizing="dynamic">
+              <mat-label>Weight</mat-label>
+              <input matInput type="number" formControlName="weightKg" min="0" />
+              <span matTextSuffix>kg</span>
+              <mat-error>{{ line.controls.weightKg.errors | fieldError: 'Weight' }}</mat-error>
+            </mat-form-field>
+            <mat-form-field subscriptSizing="dynamic">
+              <mat-label>Area</mat-label>
+              <input matInput type="number" formControlName="areaM2" min="0" />
+              <span matTextSuffix>m²</span>
+              <mat-error>{{ line.controls.areaM2.errors | fieldError: 'Area' }}</mat-error>
+            </mat-form-field>
+            <mat-form-field subscriptSizing="dynamic">
+              <mat-label>Paint system</mat-label>
+              <mat-select formControlName="paintSystemId" [panelWidth]="null">
+                @for (s of activeSystems(); track s.id) {
+                  <mat-option [value]="s.id">{{ s.code }} · {{ s.name }}</mat-option>
+                }
+              </mat-select>
+              <mat-error>{{
+                line.controls.paintSystemId.errors | fieldError: 'Paint system'
+              }}</mat-error>
+            </mat-form-field>
+            <div class="line-actions">
+              <button
+                mat-icon-button
+                type="button"
+                [disabled]="lines.length >= maxLines"
+                [matTooltip]="text.copyLine"
+                [attr.aria-label]="text.copyLine"
+                (click)="copyLine(i)"
+              >
+                <mat-icon>content_copy</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                type="button"
+                [disabled]="lines.length === 1"
+                [matTooltip]="text.removeLine"
+                [attr.aria-label]="text.removeLine"
+                (click)="removeLine(i)"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </li>
+        }
+      </ol>
+      <div>
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="lines.length >= maxLines"
+          (click)="addLine()"
+        >
+          <mat-icon>add</mat-icon>{{ text.addLine }}
+        </button>
+      </div>
+    </section>
+
+    <div class="form-actions">
+      <button mat-button type="button" (click)="cancel()">{{ common.cancel }}</button>
+      <button mat-flat-button type="submit" [disabled]="store.saving()">
+        <mat-icon>move_to_inbox</mat-icon>{{ text.receive }}
+      </button>
+    </div>
+  </form>
+</div>

@@ -10,3 +10,5 @@ export * from './user-role.enum';
 export * from './weld-joint-status.enum';
 export * from './welding.enums';
 export * from './import.enum';
+export * from './paint.enums';
+export * from './department.enum';
